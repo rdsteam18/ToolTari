@@ -240,7 +240,7 @@ export const pdfTools: ToolRegistryEntry[] = [
     description: 'Extract text from PDF and convert to editable Word document (RTF).',
     icon: 'fa-file-word',
     popularity: 5,
-    status: 'coming-soon',
+    status: 'active',
     seo: {
       title: 'PDF to Word Converter Online - ToolTari',
       description: 'Convert PDF files to editable Word documents (DOCX/RTF) free. Text extraction runs entirely locally.',
@@ -263,7 +263,7 @@ export const pdfTools: ToolRegistryEntry[] = [
     description: 'Transform PDF slides into editable PowerPoint presentations.',
     icon: 'fa-chalkboard',
     popularity: 3,
-    status: 'coming-soon',
+    status: 'active',
     seo: {
       title: 'PDF to PowerPoint Converter Free - ToolTari',
       description: 'Convert PDF slides into editable PowerPoint PPTX files online without uploading data to servers.',

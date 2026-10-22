@@ -10,6 +10,8 @@ import { protectOperation } from './protect.operation';
 import { utilityOperation } from './utility.operation';
 import { videoOperation } from './video.operation';
 import { audioOperation } from './audio.operation';
+import { officeOperation } from './office.operation';
+import { aiOperation } from './ai.operation';
 
 // Registry of toolId mappings to operation objects
 const operationRegistry: Record<string, DocumentOperation> = {
@@ -80,7 +82,16 @@ const operationRegistry: Record<string, DocumentOperation> = {
   'trim-audio': audioOperation,
   'volume-audio': audioOperation,
   'convert-audio': audioOperation,
-  'metadata-audio': audioOperation
+  'metadata-audio': audioOperation,
+
+  // Office Conversion Operations (100% client-side)
+  'pdf-to-word': officeOperation,
+  'pdf-to-ppt': officeOperation,
+  'word-to-pdf': officeOperation,
+
+  // AI Operations (free keyless AI, client-side)
+  'ai-writer': aiOperation,
+  'chat-pdf': aiOperation
 };
 
 export const registry = {

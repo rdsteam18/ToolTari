@@ -3,6 +3,41 @@ import type { ProcessContext, ProcessResult } from '../../lib/processingEngine';
 import { videoEngine } from '../videoEngine';
 
 /**
+ * Extract Instagram shortcode from various URL formats
+ */
+function extractInstagramShortcode(url: string): string {
+  const m = url.match(/instagram\.com\/(?:p|reel|reels|tv)\/([A-Za-z0-9_-]+)/);
+  if (!m) throw new Error('Invalid Instagram URL. Paste a post, reel or video link.');
+  return m[1];
+}
+
+/**
+ * Best-effort public media resolution for Instagram posts.
+ * Instagram aggressively rate-limits scraping, so this tries the lightweight
+ * embed endpoint through a CORS proxy and falls back to a clear error.
+ */
+async function resolveInstagramMedia(
+  shortcode: string,
+  onProgress?: (p: number, msg: string) => void
+): Promise<{ videoUrl?: string; imageUrl?: string }> {
+  onProgress?.(50, 'Fetching public media info...');
+  const pageUrl = `https://www.instagram.com/p/${shortcode}/embed/captioned/`;
+  try {
+    const proxied = `https://api.allorigins.win/raw?url=${encodeURIComponent(pageUrl)}`;
+    const res = await fetch(proxied);
+    if (!res.ok) throw new Error('fetch failed');
+    const html = await res.text();
+    const ogVideo = html.match(/<meta[^>]+property="og:video"[^>]+content="([^"]+)"/);
+    const ogImage = html.match(/<meta[^>]+property="og:image"[^>]+content="([^"]+)"/);
+    if (ogVideo) return { videoUrl: ogVideo[1].replace(/&amp;/g, '&'), imageUrl: ogImage?.[1].replace(/&amp;/g, '&') };
+    if (ogImage) return { imageUrl: ogImage[1].replace(/&amp;/g, '&') };
+  } catch {
+    // fall through to error below
+  }
+  throw new Error('Instagram blocked this download (rate limit / login required). Try a public post link, or use the video URL directly in your browser to save it.');
+}
+
+/**
  * Extract high quality YouTube cover image from link
  */
 function extractYoutubeThumbnail(url: string): { videoId: string; imageUrl: string } {
@@ -29,7 +64,7 @@ export const videoOperation: DocumentOperation = {
   validate(ctx: ProcessContext): void {
     const { toolId, files, options } = ctx;
 
-    if (toolId !== 'youtube-thumbnail' && files.length === 0) {
+    if (toolId !== 'youtube-thumbnail' && toolId !== 'instagram-downloader' && files.length === 0) {
       throw new Error('Please select a video file to process.');
     }
 
@@ -43,6 +78,10 @@ export const videoOperation: DocumentOperation = {
 
     if (toolId === 'youtube-thumbnail' && !options.inputVal) {
       throw new Error('Please enter a YouTube video URL.');
+    }
+
+    if (toolId === 'instagram-downloader' && !options.inputVal) {
+      throw new Error('Please enter an Instagram post or reel URL.');
     }
   },
 
@@ -87,6 +126,25 @@ export const videoOperation: DocumentOperation = {
         outputBlob = await videoEngine.convertFormat(files[0], 'gif', onProgress);
         outputName = options.outputFilename || 'video_animation.gif';
         break;
+
+      case 'instagram-downloader': {
+        const url = options.inputVal || '';
+        onProgress?.(30, 'Resolving Instagram media...');
+        const shortcode = extractInstagramShortcode(url);
+        // Try public oEmbed + page meta via CORS-friendly endpoints
+        const media = await resolveInstagramMedia(shortcode, onProgress);
+        if (media.videoUrl) {
+          const response = await fetch(media.videoUrl);
+          outputBlob = await response.blob();
+          outputName = options.outputFilename || `instagram_${shortcode}.mp4`;
+        } else if (media.imageUrl) {
+          const response = await fetch(media.imageUrl);
+          outputBlob = await response.blob();
+          outputName = options.outputFilename || `instagram_${shortcode}.jpg`;
+        }
+        data = { shortcode, thumbnail: media.imageUrl };
+        break;
+      }
 
       case 'youtube-thumbnail': {
         const url = options.inputVal || '';

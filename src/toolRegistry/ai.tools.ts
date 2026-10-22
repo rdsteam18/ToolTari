@@ -10,7 +10,7 @@ export const aiTools: ToolRegistryEntry[] = [
     description: 'Ask questions, summarize findings, and extract insights from PDF documents using AI.',
     icon: 'fa-robot',
     popularity: 5,
-    status: 'coming-soon',
+    status: 'active',
     seo: {
       title: 'Chat with PDF Online Free - ToolTari',
       description: 'Interact with your PDF documents using artificial intelligence. Ask questions and get summaries in real-time.',
@@ -33,7 +33,7 @@ export const aiTools: ToolRegistryEntry[] = [
     description: 'Draft emails, articles, and marketing copy using AI providers locally.',
     icon: 'fa-pen-fancy',
     popularity: 4,
-    status: 'coming-soon',
+    status: 'active',
     seo: {
       title: 'AI Copywriter & Copy Generator - ToolTari',
       description: 'Draft marketing copy, blog posts, and emails instantly with advanced AI assistance.',

@@ -169,6 +169,7 @@ export default function ToolEngine({ toolId }: ToolEngineProps) {
         toolId,
         files,
         options: {
+          inputVal: devInput,
           password,
           watermarkText,
           compressQuality,
@@ -223,7 +224,7 @@ export default function ToolEngine({ toolId }: ToolEngineProps) {
         });
         confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 } });
       } else if (result.data) {
-        setDevOutput(JSON.stringify(result.data, null, 2));
+        setDevOutput(typeof result.data === 'string' ? result.data : JSON.stringify(result.data, null, 2));
         historyEngine.addRecord({
           toolId,
           fileName: files[0]?.name || 'Input payload',
@@ -398,15 +399,36 @@ export default function ToolEngine({ toolId }: ToolEngineProps) {
         <div className="flex flex-col gap-6">
           
           {/* File inputs for standard converter tools */}
-          {!['password-generator', 'base64-converter', 'text-converter', 'word-counter'].includes(toolId) && (
+          {!['password-generator', 'base64-converter', 'text-converter', 'word-counter', 'ai-writer', 'youtube-thumbnail', 'instagram-downloader'].includes(toolId) && (
             <div className="flex flex-col gap-4">
               <Upload
                 onFilesSelected={handleFilesSelected}
                 selectedFiles={files}
                 onRemoveFile={handleRemoveFile}
                 multiple={['merge-pdf', 'zip-compressor'].includes(toolId)}
-                accept={toolId.includes('pdf') ? '.pdf' : (toolId.includes('video') || ['extract-audio', 'video-to-gif'].includes(toolId)) ? 'video/*' : toolId.includes('audio') ? 'audio/*' : 'image/*'}
+                accept={toolId === 'word-to-pdf' ? '.docx' : toolId.includes('pdf') ? '.pdf' : (toolId.includes('video') || ['extract-audio', 'video-to-gif'].includes(toolId)) ? 'video/*' : toolId.includes('audio') ? 'audio/*' : 'image/*'}
               />
+
+              {/* Chat-with-PDF question box (file upload above, question below) */}
+              {toolId === 'chat-pdf' && (
+                <div className="flex flex-col gap-1.5 bg-bg-surface border border-border-base p-4 rounded-md shadow-small">
+                  <label className="text-xs font-bold text-text-secondary uppercase tracking-wider">Your question about this PDF</label>
+                  <textarea
+                    rows={3}
+                    placeholder="e.g. What is this document about? Summarize the key points."
+                    value={devInput}
+                    onChange={(e) => setDevInput(e.target.value)}
+                    className="w-full px-3 py-2 bg-bg-base border border-border-base focus:border-primary focus:bg-bg-surface text-text-primary rounded-md text-sm outline-none resize-none focus-visible:ring-2 focus-visible:ring-primary/20 transition-smooth"
+                  />
+                  {devOutput && (
+                    <div className="mt-2 p-4 bg-bg-base border border-border-base rounded-md flex flex-col gap-2 animate-fade-in">
+                      <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider">AI Answer</span>
+                      <div className="whitespace-pre-wrap text-sm text-text-primary leading-relaxed max-h-96 overflow-y-auto">{devOutput}</div>
+                      <button onClick={() => navigator.clipboard.writeText(devOutput)} className="w-fit text-xs text-primary font-bold hover:underline select-none mt-1 transition-smooth">Copy to Clipboard</button>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Audio Waveform Editor & Preview */}
               {files.length > 0 && toolEntry?.category === 'audio' && (
@@ -771,6 +793,50 @@ export default function ToolEngine({ toolId }: ToolEngineProps) {
                 <Button onClick={executeProcess} className="py-2.5 font-bold shadow-medium flex items-center justify-center gap-1">
                   <Sparkles className="h-4 w-4" /> Run Processing Engine
                 </Button>
+              )}
+            </div>
+          )}
+
+          {/* URL-based tools: YouTube thumbnail + Instagram downloader */}
+          {['youtube-thumbnail', 'instagram-downloader'].includes(toolId) && (
+            <div className="flex flex-col gap-4 bg-bg-surface border border-border-base p-6 rounded-md shadow-small">
+              <h3 className="font-bold text-text-primary text-base">
+                {toolId === 'youtube-thumbnail' ? 'YouTube Video URL' : 'Instagram Post / Reel URL'}
+              </h3>
+              <input
+                type="url"
+                placeholder={toolId === 'youtube-thumbnail' ? 'https://www.youtube.com/watch?v=...' : 'https://www.instagram.com/p/... or /reel/...'}
+                value={devInput}
+                onChange={(e) => setDevInput(e.target.value)}
+                className="w-full px-3 py-2 bg-bg-base border border-border-base focus:border-primary focus:bg-bg-surface text-text-primary rounded-md text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/20 transition-smooth"
+              />
+              <Button onClick={executeProcess} className="font-bold">
+                <Sparkles className="h-4 w-4" /> {toolId === 'youtube-thumbnail' ? 'Get Thumbnail' : 'Download Media'}
+              </Button>
+            </div>
+          )}
+
+          {/* AI Copywriter Interface */}
+          {toolId === 'ai-writer' && (
+            <div className="flex flex-col gap-4 bg-bg-surface border border-border-base p-6 rounded-md shadow-small">
+              <h3 className="font-bold text-text-primary text-base">AI Copywriter</h3>
+              <p className="text-xs text-text-secondary">Describe what you want written — emails, blogs, captions, product descriptions. Free, no signup.</p>
+              <textarea
+                rows={4}
+                placeholder="e.g. Write a friendly product launch email for a new online grocery store..."
+                value={devInput}
+                onChange={(e) => setDevInput(e.target.value)}
+                className="w-full px-3 py-2 bg-bg-base border border-border-base focus:border-primary focus:bg-bg-surface text-text-primary rounded-md text-sm outline-none resize-none focus-visible:ring-2 focus-visible:ring-primary/20 transition-smooth"
+              />
+              <Button onClick={executeProcess} className="font-bold">
+                <Sparkles className="h-4 w-4" /> Generate with AI
+              </Button>
+              {devOutput && (
+                <div className="mt-2 p-4 bg-bg-base border border-border-base rounded-md flex flex-col gap-2 animate-fade-in">
+                  <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider">AI Output</span>
+                  <div className="whitespace-pre-wrap text-sm text-text-primary leading-relaxed max-h-96 overflow-y-auto">{devOutput}</div>
+                  <button onClick={() => navigator.clipboard.writeText(devOutput)} className="w-fit text-xs text-primary font-bold hover:underline select-none mt-1 transition-smooth">Copy to Clipboard</button>
+                </div>
               )}
             </div>
           )}
