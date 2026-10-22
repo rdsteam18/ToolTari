@@ -59,6 +59,18 @@ export default function ToolEngine({ toolId }: ToolEngineProps) {
   const [devOutput, setDevOutput] = useState('');
   const [passwordOptions, setPasswordOptions] = useState({ length: 16, upper: true, lower: true, nums: true, symbols: true });
   const [passStrength, setPassStrength] = useState<any>(null);
+  // Image crop / filter / page tools
+  const [cropX, setCropX] = useState('0');
+  const [cropY, setCropY] = useState('0');
+  const [cropWidth, setCropWidth] = useState('300');
+  const [cropHeight, setCropHeight] = useState('300');
+  const [filterName, setFilterName] = useState('grayscale');
+  const [pagesInput, setPagesInput] = useState('1');
+  // Random number
+  const [randMin, setRandMin] = useState('1');
+  const [randMax, setRandMax] = useState('100');
+  const [randCount, setRandCount] = useState('1');
+  const [randUnique, setRandUnique] = useState(false);
 
   const toolEntry = findToolById(toolId);
   
@@ -187,7 +199,19 @@ export default function ToolEngine({ toolId }: ToolEngineProps) {
           metaArtist,
           metaAlbum,
           metaGenre,
-          metaYear
+          metaYear,
+          cropX: parseInt(cropX) || 0,
+          cropY: parseInt(cropY) || 0,
+          cropWidth: parseInt(cropWidth) || 300,
+          cropHeight: parseInt(cropHeight) || 300,
+          filterName,
+          pagesToDelete: pagesInput.split(',').map(p => parseInt(p.trim()) - 1).filter(n => !isNaN(n) && n >= 0),
+          pagesToExtract: pagesInput.split(',').map(p => parseInt(p.trim()) - 1).filter(n => !isNaN(n) && n >= 0),
+          min: parseInt(randMin) || 1,
+          max: parseInt(randMax) || 100,
+          count: parseInt(randCount) || 1,
+          unique: randUnique,
+          qrText: devInput
         },
         onProgress: (p: number, msg: string) => {
           setPercent(p);
@@ -556,6 +580,61 @@ export default function ToolEngine({ toolId }: ToolEngineProps) {
                        className="px-3 py-2 bg-bg-base border border-border-base focus:border-primary focus:bg-bg-surface text-text-primary rounded-md text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/20 transition-smooth w-full"
                      />
                    </div>
+                 </div>
+               )}
+
+               {/* Image Crop coordinates */}
+               {toolId === 'crop-image' && (
+                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-bg-surface border border-border-base p-4 rounded-md shadow-small animate-fade-in">
+                   {[
+                     { label: 'X (px)', val: cropX, set: setCropX },
+                     { label: 'Y (px)', val: cropY, set: setCropY },
+                     { label: 'Width (px)', val: cropWidth, set: setCropWidth },
+                     { label: 'Height (px)', val: cropHeight, set: setCropHeight },
+                   ].map(f => (
+                     <div key={f.label} className="flex flex-col gap-1.5">
+                       <label className="text-xs font-bold text-text-secondary uppercase tracking-wider">{f.label}</label>
+                       <input
+                         type="number" min="0" value={f.val}
+                         onChange={(e) => f.set(e.target.value)}
+                         className="px-3 py-2 bg-bg-base border border-border-base focus:border-primary focus:bg-bg-surface text-text-primary rounded-md text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/20 transition-smooth w-full"
+                       />
+                     </div>
+                   ))}
+                 </div>
+               )}
+
+               {/* Image Filter selector */}
+               {toolId === 'image-filter' && (
+                 <div className="flex flex-col gap-2 bg-bg-surface border border-border-base p-4 rounded-md shadow-small animate-fade-in">
+                   <label className="text-xs font-bold text-text-secondary uppercase tracking-wider">Filter</label>
+                   <select
+                     value={filterName}
+                     onChange={(e) => setFilterName(e.target.value)}
+                     className="px-3 py-2 bg-bg-base border border-border-base focus:border-primary focus:bg-bg-surface text-text-primary rounded-md text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/20 transition-smooth"
+                   >
+                     <option value="grayscale">Grayscale</option>
+                     <option value="sepia">Sepia</option>
+                     <option value="invert">Invert</option>
+                     <option value="blur">Blur</option>
+                     <option value="brightness">Brighten</option>
+                     <option value="contrast">High Contrast</option>
+                   </select>
+                 </div>
+               )}
+
+               {/* Page selector for delete/extract pages */}
+               {(toolId === 'delete-pages' || toolId === 'extract-pages') && (
+                 <div className="flex flex-col gap-2 bg-bg-surface border border-border-base p-4 rounded-md shadow-small animate-fade-in">
+                   <label className="text-xs font-bold text-text-secondary uppercase tracking-wider">
+                     {toolId === 'delete-pages' ? 'Pages to delete' : 'Pages to extract'} (comma-separated, e.g. 1,3,5)
+                   </label>
+                   <input
+                     type="text" value={pagesInput}
+                     onChange={(e) => setPagesInput(e.target.value)}
+                     placeholder="1,3,5"
+                     className="px-3 py-2 bg-bg-base border border-border-base focus:border-primary focus:bg-bg-surface text-text-primary rounded-md text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/20 transition-smooth w-full"
+                   />
                  </div>
                )}
 
@@ -950,6 +1029,91 @@ export default function ToolEngine({ toolId }: ToolEngineProps) {
 
         </div>
       )}
+
+          {/* Word Counter */}
+          {toolId === 'word-counter' && (
+            <div className="flex flex-col gap-4 bg-bg-surface border border-border-base p-6 rounded-md shadow-small">
+              <h3 className="font-bold text-text-primary text-base">Word Counter</h3>
+              <textarea
+                rows={6}
+                placeholder="Paste or type your text here..."
+                value={devInput}
+                onChange={(e) => setDevInput(e.target.value)}
+                className="w-full px-3 py-2 bg-bg-base border border-border-base focus:border-primary focus:bg-bg-surface text-text-primary rounded-md text-sm outline-none resize-none focus-visible:ring-2 focus-visible:ring-primary/20 transition-smooth"
+              />
+              <Button onClick={executeProcess} className="font-bold">Count Words</Button>
+              {devOutput && (
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 animate-fade-in">
+                  {(() => { try { const d = JSON.parse(devOutput); return [
+                    { l: 'Words', v: d.words }, { l: 'Characters', v: d.characters },
+                    { l: 'Sentences', v: d.sentences }, { l: 'Paragraphs', v: d.paragraphs },
+                    { l: 'Read time', v: d.readingTime + ' min' }
+                  ].map(s => (
+                    <div key={s.l} className="p-3 bg-bg-base border border-border-base rounded-md text-center">
+                      <div className="text-xl font-extrabold text-primary">{s.v}</div>
+                      <div className="text-[10px] font-bold text-text-muted uppercase tracking-wider">{s.l}</div>
+                    </div>
+                  )); } catch { return <div className="col-span-full text-sm">{devOutput}</div>; } })()}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* QR Generator */}
+          {toolId === 'qr-generator' && (
+            <div className="flex flex-col gap-4 bg-bg-surface border border-border-base p-6 rounded-md shadow-small">
+              <h3 className="font-bold text-text-primary text-base">QR Code Generator</h3>
+              <input
+                type="text"
+                placeholder="Enter text or URL for the QR code..."
+                value={devInput}
+                onChange={(e) => setDevInput(e.target.value)}
+                className="w-full px-3 py-2 bg-bg-base border border-border-base focus:border-primary focus:bg-bg-surface text-text-primary rounded-md text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/20 transition-smooth"
+              />
+              <Button onClick={executeProcess} className="font-bold">Generate QR Code</Button>
+            </div>
+          )}
+
+          {/* Random Number Generator */}
+          {toolId === 'random-number' && (
+            <div className="flex flex-col gap-4 bg-bg-surface border border-border-base p-6 rounded-md shadow-small">
+              <h3 className="font-bold text-text-primary text-base">Random Number Generator</h3>
+              <div className="grid grid-cols-3 gap-3">
+                <div className="flex flex-col gap-1">
+                  <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider">Min</label>
+                  <input type="number" value={randMin} onChange={(e) => setRandMin(e.target.value)} className="px-3 py-2 bg-bg-base border border-border-base focus:border-primary text-text-primary rounded-md text-sm outline-none" />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider">Max</label>
+                  <input type="number" value={randMax} onChange={(e) => setRandMax(e.target.value)} className="px-3 py-2 bg-bg-base border border-border-base focus:border-primary text-text-primary rounded-md text-sm outline-none" />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider">Count</label>
+                  <input type="number" min="1" max="100" value={randCount} onChange={(e) => setRandCount(e.target.value)} className="px-3 py-2 bg-bg-base border border-border-base focus:border-primary text-text-primary rounded-md text-sm outline-none" />
+                </div>
+              </div>
+              <label className="flex items-center gap-2 text-xs font-semibold text-text-secondary cursor-pointer">
+                <input type="checkbox" checked={randUnique} onChange={(e) => setRandUnique(e.target.checked)} className="accent-primary" /> Unique numbers only
+              </label>
+              <Button onClick={executeProcess} className="font-bold">Generate</Button>
+              {devOutput && (
+                <div className="p-4 bg-bg-base border border-border-base rounded-md animate-fade-in">
+                  <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider">Result</span>
+                  <div className="text-lg font-bold text-primary font-mono mt-1 break-all">{devOutput}</div>
+                  <button onClick={() => navigator.clipboard.writeText(devOutput)} className="w-fit text-xs text-primary font-bold hover:underline mt-1">Copy to Clipboard</button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Data output display for metadata / renamer / base64 tools */}
+          {['image-metadata', 'file-renamer', 'image-to-base64'].includes(toolId) && devOutput && (
+            <div className="p-4 bg-bg-surface border border-border-base rounded-md flex flex-col gap-2 animate-fade-in">
+              <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider">Result</span>
+              <div className="whitespace-pre-wrap text-xs text-text-primary font-mono leading-relaxed max-h-96 overflow-y-auto break-all">{devOutput.length > 2000 ? devOutput.slice(0, 2000) + '…' : devOutput}</div>
+              <button onClick={() => navigator.clipboard.writeText(devOutput)} className="w-fit text-xs text-primary font-bold hover:underline select-none mt-1 transition-smooth">Copy Full Result</button>
+            </div>
+          )}
 
     </div>
   );

@@ -49,8 +49,8 @@ export const processingRouter = {
       };
     }
 
-    // 4. LibreOffice Heavy conversions (Future)
-    const officeTools = ['word-to-pdf', 'excel-to-pdf', 'ppt-to-pdf'];
+    // 4. LibreOffice Heavy conversions (Future) — word-to-pdf now runs client-side via officeOperation
+    const officeTools = ['excel-to-pdf', 'ppt-to-pdf'];
     if (officeTools.includes(toolId)) {
       return {
         path: 'libreoffice-future',

@@ -1,4 +1,5 @@
 import QRCode from 'qrcode';
+import jsQR from 'jsqr';
 import type { DocumentOperation } from './operation.interface';
 import type { ProcessContext, ProcessResult } from '../../lib/processingEngine';
 import { pdfEngine } from '../pdfEngine';
@@ -144,10 +145,16 @@ export const utilityOperation: DocumentOperation = {
 
       case 'qr-scanner': {
         onProgress?.(50, 'Scanning upload image for QR Code...');
-        // Standard scan uses canvas-based decoder (dynamic import or simple canvas element image read)
-        // Wait, html5-qrcode has an Html5QrcodeScanner class, but we can do a simple client OCR or image read.
-        // Let's implement an in-memory QR decoder if possible or stub it safely
-        data = 'Decoded QR text: Example scan successful.';
+        const img = await createImageBitmap(files[0]);
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width; canvas.height = img.height;
+        const cctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!cctx) throw new Error('Canvas context unavailable');
+        cctx.drawImage(img, 0, 0);
+        const imageData = cctx.getImageData(0, 0, canvas.width, canvas.height);
+        const code = jsQR(imageData.data, imageData.width, imageData.height);
+        if (!code) throw new Error('No QR code found in this image. Try a clearer picture.');
+        data = code.data;
         break;
       }
 

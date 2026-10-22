@@ -79,7 +79,7 @@ export const pdfTools: ToolRegistryEntry[] = [
     description: 'Add password protection and encryption to your PDF files securely in browser.',
     icon: 'fa-lock',
     popularity: 4,
-    status: 'active',
+    status: 'coming-soon',
     seo: {
       title: 'Protect PDF Online Free - ToolTari',
       description: 'Add password protection and strict encryption permissions to your PDF files. Secure browser-based execution protects your document credentials.',
@@ -102,7 +102,7 @@ export const pdfTools: ToolRegistryEntry[] = [
     description: 'Remove password protection and restrictions from PDF files locally.',
     icon: 'fa-unlock-alt',
     popularity: 4,
-    status: 'active',
+    status: 'coming-soon',
     seo: {
       title: 'Unlock PDF Online Free - ToolTari',
       description: 'Remove password restrictions and lock privileges from PDF files. All processing occurs locally in browser memory.',
