@@ -78,12 +78,37 @@ export default function ToolDetail() {
     }
   };
 
+  // FAQPage schema for AEO (answer engines) + rich results
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": toolFaqs.slice(0, 10).map((f) => ({
+      "@type": "Question",
+      "name": f.q,
+      "acceptedAnswer": { "@type": "Answer", "text": f.a }
+    }))
+  };
+
+  // HowTo schema for AEO
+  const howToSchema = {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "name": `How to use ${tool.name}`,
+    "description": tool.description,
+    "step": [
+      { "@type": "HowToStep", "name": "Upload your file", "text": `Open the ${tool.name} page and select your file.` },
+      { "@type": "HowToStep", "name": "Configure options", "text": "Adjust any settings for your needs." },
+      { "@type": "HowToStep", "name": "Process & download", "text": "Run the tool and download the result — all in your browser." }
+    ]
+  };
+
   return (
     <>
       <ToolSEO
         title={seoTitle}
         description={seoDesc}
-        schema={schema}
+        schema={[schema, faqSchema, howToSchema]}
+        keywords={tool.seo?.keywords}
       />
 
       <div className="max-w-5xl mx-auto px-4 pb-16">

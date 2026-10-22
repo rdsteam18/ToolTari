@@ -8,6 +8,7 @@ interface SEOProps {
   schema?: Record<string, any> | Record<string, any>[];
   canonicalUrl?: string;
   ogType?: 'website' | 'article';
+  keywords?: string[];
 }
 
 export default function ToolSEO({
@@ -15,7 +16,8 @@ export default function ToolSEO({
   description,
   schema,
   canonicalUrl,
-  ogType = 'website'
+  ogType = 'website',
+  keywords
 }: SEOProps) {
   const { pathname } = useLocation();
 
@@ -32,6 +34,17 @@ export default function ToolSEO({
       document.head.appendChild(metaDesc);
     }
     metaDesc.setAttribute('content', description);
+
+    // 2b. Keywords meta (from tool seo.keywords)
+    if (keywords && keywords.length > 0) {
+      let metaKw = document.querySelector('meta[name="keywords"]');
+      if (!metaKw) {
+        metaKw = document.createElement('meta');
+        metaKw.setAttribute('name', 'keywords');
+        document.head.appendChild(metaKw);
+      }
+      metaKw.setAttribute('content', keywords.join(', '));
+    }
 
     // 3. Update Canonical URL
     const canonical = canonicalUrl || `${SITE_CONFIG.url}${pathname}`;
