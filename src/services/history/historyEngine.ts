@@ -43,36 +43,10 @@ export const historyEngine = {
 
       // Construct descriptive, privacy-centric benefit items based on run
       const benefits: string[] = [];
-      benefits.push('100% Secure local processing in browser RAM');
-      benefits.push('Zero files uploaded to remote servers');
-
-      if (record.status === 'success') {
-        if (record.fileSize > 0 && record.outputSize && record.outputSize > 0) {
-          const savingsBytes = record.fileSize - record.outputSize;
-          if (savingsBytes > 0) {
-            const pct = Math.round((savingsBytes / record.fileSize) * 100);
-            benefits.push(`Saved ${pct}% storage size (Reduced by ${this.formatBytes(savingsBytes)})`);
-          } else {
-            benefits.push('Layout and formatting optimized client-side');
-          }
-        } else {
-          // Fallback category descriptions
-          if (record.toolId.includes('pdf')) {
-            benefits.push('Pages compiled and catalog objects updated locally');
-          } else if (record.toolId.includes('image')) {
-            benefits.push('Pixel frames rendered securely on HTML5 canvas');
-          } else if (record.toolId.includes('video')) {
-            benefits.push('Frames compiled client-side via hardware threads');
-          } else if (record.toolId.includes('audio')) {
-            benefits.push('Sample nodes normalized using Web Audio API');
-          } else if (record.toolId === 'password-generator') {
-            benefits.push('Cryptographically secure keys generated locally');
-          } else {
-            benefits.push('Inputs processed locally without network trace');
-          }
-        }
-      } else {
-        benefits.push('Execution stopped due to format limits or cancellation');
+      benefits.push(record.toolId === 'youtube-thumbnail' || record.toolId === 'instagram-downloader'
+        ? 'Public media request uses an external provider' : 'Recorded browser tool activity');
+      if (record.status === 'success' && record.outputSize && record.fileSize > record.outputSize) {
+        benefits.push(`Reduced by ${this.formatBytes(record.fileSize - record.outputSize)}`);
       }
 
       const newRecord: HistoryRecord = {
@@ -80,7 +54,8 @@ export const historyEngine = {
         timestamp: Date.now(),
         toolName,
         benefits,
-        ...record
+        ...record,
+        fileName: 'File or input'
       };
 
       // Cap logs size at 50 to keep localStorage payload tiny

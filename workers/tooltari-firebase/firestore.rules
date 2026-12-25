@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Merge into existing project rules only after checking overlapping wildcard grants.
+    match /tooltariSettings/{doc} { allow read, write: if false; }
+    match /tooltariAccounts/{doc} { allow read, write: if false; }
+    match /tooltariAttempts/{doc} { allow read, write: if false; }
+    match /tooltariStats/{doc} { allow read, write: if false; }
+    match /tooltariSubscriptions/{doc} { allow read, write: if false; }
+    match /tooltariPayments/{doc} { allow read, write: if false; }
+  }
+}

@@ -32,6 +32,16 @@ export default function Upload({
     for (let i = 0; i < filesList.length; i++) {
       const file = filesList[i];
       
+      const choices = accept.toLowerCase().split(',').map(type => type.trim()).filter(Boolean);
+      const mime = file.type.toLowerCase();
+      const name = file.name.toLowerCase();
+      const allowed = !choices.length || choices.some(type =>
+        type === '*' || (type.startsWith('.') ? name.endsWith(type) :
+          type.endsWith('/*') ? mime.startsWith(type.slice(0, -1)) : mime === type));
+      if (!allowed || file.size === 0) {
+        setError(!allowed ? 'This file type is not accepted.' : 'The selected file is empty.');
+        continue;
+      }
       // Validate File Size
       if (file.size > sizeLimit) {
         setError(`File "${file.name}" exceeds the ${maxSizeMB}MB file size limit.`);
@@ -96,7 +106,6 @@ export default function Upload({
         onDragOver={handleDrag}
         onDragLeave={handleDrag}
         onDrop={handleDrop}
-        onClick={() => inputRef.current?.click()}
         className={`w-full py-10 px-4 border-2 border-border-base border-dashed rounded-md flex flex-col items-center justify-center gap-3 cursor-pointer transition-smooth bg-bg-surface ${
           isDragActive ? 'upload-drag-active border-primary bg-primary/5' : 'hover:border-primary/60 hover:bg-bg-base/45'
         }`}
@@ -115,14 +124,18 @@ export default function Upload({
         </div>
         
         <div className="text-center">
-          <p className="text-sm font-bold text-text-primary">{helperText}</p>
+          <button type="button" onClick={() => inputRef.current?.click()}
+            className="bg-primary text-white rounded-lg px-8 py-3 font-bold focus-visible:ring-4 focus-visible:ring-primary/30">
+            {multiple ? 'Choose files' : 'Choose file'}
+          </button>
+          <p className="text-sm font-medium text-text-primary mt-3">{helperText}</p>
           <p className="text-xs text-text-muted mt-1">Maximum file size: {maxSizeMB}MB</p>
         </div>
       </div>
 
       {/* Validation Error Banner */}
       {error && (
-        <div className="p-3 bg-danger/10 border border-danger/25 text-danger text-sm rounded-md flex items-center gap-2 animate-fade-in">
+        <div role="alert" className="p-3 bg-danger/10 border border-danger/25 text-danger text-sm rounded-md flex items-center gap-2 animate-fade-in">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>

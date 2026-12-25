@@ -1,30 +1,7 @@
-import React, { useState } from 'react';
 import ToolSEO from '../components/tool/ToolSEO';
-import Button from '../components/ui/Button';
-import { Mail, MessageSquare, Send, CheckCircle } from 'lucide-react';
+import { Mail, MessageSquare } from 'lucide-react';
 
 export default function Contact() {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('');
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [loading, setLoading] = useState(false);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name || !email || !message) return;
-
-    setLoading(true);
-    // Simulate sending email request
-    setTimeout(() => {
-      setLoading(false);
-      setIsSubmitted(true);
-      setName('');
-      setEmail('');
-      setMessage('');
-    }, 1000);
-  };
-
   return (
     <>
       <ToolSEO
@@ -64,64 +41,15 @@ export default function Contact() {
 
         {/* Contact Form Container */}
         <div className="flex-[1.5] bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-sm">
-          {isSubmitted ? (
-            <div className="flex flex-col items-center justify-center text-center py-8 gap-4 animate-fade-in">
-              <div className="p-4 bg-emerald-50 text-emerald-600 rounded-full">
-                <CheckCircle className="h-12 w-12" />
-              </div>
-              <h3 className="text-lg font-bold text-slate-800">Message Received!</h3>
-              <p className="text-sm text-slate-500 max-w-xs leading-relaxed">
-                Thank you for contacting ToolTari. Our team will review your ticket and reply within 24-48 business hours.
-              </p>
-              <Button onClick={() => setIsSubmitted(false)} variant="secondary" className="mt-2 text-xs">
-                Send Another Message
-              </Button>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-              <h3 className="font-bold text-slate-800 text-lg mb-2">Send a Message</h3>
-              
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Full Name</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Enter your name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 focus:border-indigo-300 focus:bg-white rounded-lg text-sm transition-smooth outline-none"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Email Address</label>
-                <input
-                  type="email"
-                  required
-                  placeholder="Enter your email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 focus:border-indigo-300 focus:bg-white rounded-lg text-sm transition-smooth outline-none"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Message Description</label>
-                <textarea
-                  required
-                  rows={4}
-                  placeholder="Tell us about your issue, suggestion, or request..."
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 focus:border-indigo-300 focus:bg-white rounded-lg text-sm transition-smooth outline-none resize-none"
-                />
-              </div>
-
-              <Button type="submit" isLoading={loading} className="w-full mt-2 font-bold py-2.5 flex items-center justify-center gap-1.5">
-                Submit Message <Send className="h-4 w-4" />
-              </Button>
-            </form>
-          )}
+          <h2 className="font-bold text-slate-800 text-lg mb-3">Email ToolTari</h2>
+          <p className="text-sm text-slate-600 leading-relaxed mb-4">
+            Send your question using your email app. No message is sent by this website.
+            Please avoid attaching confidential documents.
+          </p>
+          <a href="mailto:support@tooltari.in"
+             className="inline-flex items-center gap-2 px-4 py-3 bg-indigo-600 text-white rounded-lg font-bold">
+            <Mail className="h-4 w-4" /> Open email app
+          </a>
         </div>
 
       </div>

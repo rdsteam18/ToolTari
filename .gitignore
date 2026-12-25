@@ -28,3 +28,6 @@ dist-ssr
 
 # Temporary files
 scratch/
+
+# Generated local OCR runtime (copied from pinned dependencies)
+/public/ocr/

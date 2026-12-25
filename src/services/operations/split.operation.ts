@@ -1,3 +1,4 @@
+import JSZip from 'jszip';
 import type { DocumentOperation } from './operation.interface';
 import type { ProcessContext, ProcessResult } from '../../lib/processingEngine';
 import { pdfEngine } from '../pdfEngine';
@@ -30,8 +31,17 @@ export const splitOperation: DocumentOperation = {
         if (splits.length === 0) {
           throw new Error('No pages were extracted. Check your split range.');
         }
-        outputBlob = splits[0]; // For single UI, take the first segment
-        outputName = options.outputFilename || 'split_pages.pdf';
+        if (splits.length === 1) {
+          outputBlob = splits[0];
+          outputName = options.outputFilename || 'split_pages.pdf';
+        } else {
+          const zip = new JSZip();
+          for (const [index, split] of splits.entries()) {
+            zip.file(`split_${index + 1}.pdf`, await split.arrayBuffer());
+          }
+          outputBlob = await zip.generateAsync({type: 'blob'});
+          outputName = options.outputFilename || 'split_pages.zip';
+        }
         break;
       }
 

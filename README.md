@@ -1,32 +1,18 @@
-# React + TypeScript + Vite
+# ToolTari
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Browser-first PDF, image, audio/video, text and utility tools. This is the React/Vite project deployed separately from the static Netlify version. Keep existing original files; compare outputs before replacing important documents.
 
-Currently, two official plugins are available:
+## Run
+Use Node 24. `npm ci`; `npm run dev` (prepares local OCR data); `npm run build`; `npm test`. For real browser integration checks, install Playwright Chromium and FFmpeg, run dev on port 4178, then `TEST_OCR=1 npm run test:browser`. The CI workflow repeats the build, Node, browser, generated search pages and Firebase backend simulation tests.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Architecture and responsible processing
+- Typed registry plus tool-specific instructions, limitations, and crawler-readable generated HTML.
+- Shared validate → preprocess → processor → output check → filename pipeline. Default downloads are original basename plus _ToolTari, actual extension; multi-file image operations use bounded local batches.
+- File formats are checked with signatures, size limits, and supported extensions. Browser file inputs are not retained in permanent history; the homepage passes an ephemeral File in memory to the selected tool.
+- Local PDF.js, Tesseract and single-thread FFmpeg load on demand. No automatic cloud OCR cleanup. PDF Protect requires AES-256 password encryption. Unlock and Instagram download are unavailable rather than falsely advertised. PDF to Word extracts text; PDF to PowerPoint renders pages as images. Basic DOCX to PDF supports Latin text only, not exact layout. Search PDF/outline writing are local helpers, not generative AI.
+- New Firebase backend is separate and not production-configured. See `workers/tooltari-firebase/README.md`. Logging preserves aggregates, not file contents. Payments remain disabled until real verification and explicit setup. Browser processing cannot be securely metered without a trusted server or other controlled execution. Admin settings and account panels require actual authentication configuration.
+- Executable third-party advertising is not loaded into this file-processing SPA by default; the ads.txt verification record is retained. Reintroduce ads only with an isolated information-page architecture that does not expose file input to third-party scripts.
+- Domain migration checklist: `docs/DOMAIN_MIGRATION.md`. Build-time `VITE_SITE_URL` accepts the validated current or new ToolTari origin.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Tests
+Synthetic fixtures only, no actual customer files or protected music/media. Node tests verify PDF counts, ZIP duplicate names, file signatures, password protection, Base64, QR, filename branding and input validation. Chromium tests verify actual PDF/image/FFmpeg/OCR processors, mobile downloads, homepage handoff, layout, contact, and account safety. Public YouTube lookup uses a synthetic mocked response in tests, not a downloaded third-party media file.

@@ -127,12 +127,15 @@ export const imageEngine = {
    */
   async getMetadata(file: File): Promise<any> {
     await imageValidator.validate(file);
+    const image = await this.loadImage(file);
+    const width = image.naturalWidth, height = image.naturalHeight;
+    URL.revokeObjectURL(image.src);
     return imageMetadata.read(file).then(info => ({
       name: info.filename,
       size: info.size,
       type: info.mime,
-      width: 0, // Fallback fields for legacy compatibility
-      height: 0,
+      width,
+      height,
       exif: info.exif
     }));
   }

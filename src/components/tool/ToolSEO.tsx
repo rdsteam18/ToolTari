@@ -9,6 +9,7 @@ interface SEOProps {
   canonicalUrl?: string;
   ogType?: 'website' | 'article';
   keywords?: string[];
+  noindex?: boolean;
 }
 
 export default function ToolSEO({
@@ -17,7 +18,8 @@ export default function ToolSEO({
   schema,
   canonicalUrl,
   ogType = 'website',
-  keywords
+  keywords,
+  noindex = false
 }: SEOProps) {
   const { pathname } = useLocation();
 
@@ -47,14 +49,23 @@ export default function ToolSEO({
     }
 
     // 3. Update Canonical URL
-    const canonical = canonicalUrl || `${SITE_CONFIG.url}${pathname}`;
+    const normalizedPath = pathname === '/' ? '/' : pathname.replace(/\/$/, '');
+    const canonical = canonicalUrl || `${SITE_CONFIG.url}${normalizedPath}`;
+    let robots = document.querySelector('meta[name="robots"]');
+    if (!robots) {
+      robots = document.createElement('meta');
+      robots.setAttribute('name', 'robots');
+      document.head.appendChild(robots);
+    }
+    robots.setAttribute('content', noindex ? 'noindex, follow' : 'index, follow');
     let linkCanonical = document.querySelector('link[rel="canonical"]');
     if (!linkCanonical) {
       linkCanonical = document.createElement('link');
       linkCanonical.setAttribute('rel', 'canonical');
       document.head.appendChild(linkCanonical);
     }
-    linkCanonical.setAttribute('href', canonical);
+    if (noindex) linkCanonical.remove();
+    else linkCanonical.setAttribute('href', canonical);
 
     // 4. Update Open Graph Meta Tags
     const updateMetaTag = (property: string, content: string) => {
@@ -71,7 +82,7 @@ export default function ToolSEO({
     updateMetaTag('og:description', description);
     updateMetaTag('og:url', canonical);
     updateMetaTag('og:type', ogType);
-    updateMetaTag('og:image', `${SITE_CONFIG.url}/assets/img/og-image.jpg`);
+    updateMetaTag('og:image', `${SITE_CONFIG.url}/assets/img/og-image.png`);
 
     // 5. Update JSON-LD Schema.org script tag
     let schemaScript = document.getElementById('jsonld-schema');
@@ -83,7 +94,7 @@ export default function ToolSEO({
       schemaScript = document.createElement('script');
       schemaScript.setAttribute('id', 'jsonld-schema');
       schemaScript.setAttribute('type', 'application/ld+json');
-      schemaScript.innerHTML = JSON.stringify(schema);
+      schemaScript.textContent = JSON.stringify(schema).replace(/https:\/\/(?:www\.)?tooltari\.in(?=[/"'])/g, SITE_CONFIG.url);
       document.head.appendChild(schemaScript);
     }
 
@@ -94,7 +105,7 @@ export default function ToolSEO({
         scriptToRemove.remove();
       }
     };
-  }, [title, description, schema, canonicalUrl, pathname, ogType]);
+  }, [title, description, schema, canonicalUrl, pathname, ogType, noindex, keywords]);
 
   return null; // Side-effect only component
 }

@@ -1,0 +1,462 @@
+{
+  "merge-pdf": {
+    "description": "Join several PDF documents into one file, in the selected order.",
+    "steps": [
+      "Choose two or more PDFs",
+      "confirm their order",
+      "merge and download the combined PDF."
+    ],
+    "limitations": "Keep the originals; password-protected documents may require opening them first."
+  },
+  "split-pdf": {
+    "description": "Separate a PDF into one or more page ranges.",
+    "steps": [
+      "Choose a PDF",
+      "enter ranges such as 1-3, 5",
+      "download a PDF or ZIP of the ranges."
+    ],
+    "limitations": "Ranges must be within the document. Multiple ranges produce separate files in a ZIP."
+  },
+  "compress-pdf": {
+    "description": "Re-save a PDF with compressed object streams.",
+    "steps": [
+      "Choose a PDF",
+      "run compression",
+      "compare the file size and download."
+    ],
+    "limitations": "Already compressed PDFs may not become smaller. Image quality is not changed by this method."
+  },
+  "rotate-pdf": {
+    "description": "Rotate the pages of a PDF by the selected angle.",
+    "steps": [
+      "Choose a PDF",
+      "select the rotation angle",
+      "download the rotated PDF."
+    ],
+    "limitations": "Applies the chosen rotation to the pages of the document."
+  },
+  "watermark-pdf": {
+    "description": "Add a text watermark to PDF pages.",
+    "steps": [
+      "Choose a PDF",
+      "enter watermark text",
+      "process and download."
+    ],
+    "limitations": "Check the finished PDF before sharing."
+  },
+  "add-page-numbers": {
+    "description": "Add page numbers to a PDF document.",
+    "steps": [
+      "Choose a PDF",
+      "run the page numbering tool",
+      "download and check the result."
+    ],
+    "limitations": "Numbering changes the PDF copy, not your original."
+  },
+  "delete-pages": {
+    "description": "Remove selected page numbers from a PDF copy.",
+    "steps": [
+      "Choose a PDF",
+      "enter page numbers separated by commas",
+      "download the remaining pages."
+    ],
+    "limitations": "Keep at least one page; verify the output before replacing the original."
+  },
+  "extract-pages": {
+    "description": "Create a PDF containing selected pages of an original PDF.",
+    "steps": [
+      "Choose a PDF",
+      "enter the page numbers",
+      "download the extracted pages."
+    ],
+    "limitations": "Page numbers start at one."
+  },
+  "pdf-to-image": {
+    "description": "Render PDF pages as PNG or JPEG images in a downloadable ZIP.",
+    "steps": [
+      "Choose a PDF",
+      "select PNG or JPEG",
+      "download the archive and extract the images."
+    ],
+    "limitations": "Each page is rendered as an image, not editable text."
+  },
+  "pdf-to-word": {
+    "description": "Extract selectable PDF text into a DOCX Word document.",
+    "steps": [
+      "Choose a text-based PDF",
+      "run the conversion",
+      "download the Word document."
+    ],
+    "limitations": "Layouts, pictures and scanned text are not preserved. For scans use OCR first."
+  },
+  "pdf-to-ppt": {
+    "description": "Make a PowerPoint presentation with each PDF page rendered as a slide image.",
+    "steps": [
+      "Choose a PDF",
+      "convert the pages",
+      "download the PPTX presentation."
+    ],
+    "limitations": "Page appearance is preserved as an image; slide text is not editable."
+  },
+  "word-to-pdf": {
+    "description": "Convert basic Latin-script text from a DOCX file into a PDF.",
+    "steps": [
+      "Choose a DOCX file",
+      "convert",
+      "inspect the downloadable PDF."
+    ],
+    "limitations": "Complex formatting, images and non-Latin writing require Word or LibreOffice export."
+  },
+  "protect-pdf": {
+    "description": "Protect an unencrypted PDF with a password using local AES-256 encryption.",
+    "steps": [
+      "Choose an unencrypted PDF",
+      "Enter a password of at least eight bytes",
+      "Download the protected copy and verify it opens with your password."
+    ],
+    "limitations": "Keep the original and store the password safely. A recent PDF viewer is recommended."
+  },
+  "unlock-pdf": {
+    "description": "PDF password removal is not currently available.",
+    "steps": [
+      "This tool is coming soon."
+    ],
+    "limitations": "Only modify documents you are authorized to access."
+  },
+  "image-to-pdf": {
+    "description": "Combine selected images into a PDF document.",
+    "steps": [
+      "Choose one or more image files",
+      "convert to PDF",
+      "download the document."
+    ],
+    "limitations": "The file order determines the page order."
+  },
+  "compress-image": {
+    "description": "Reduce image file size with a quality setting.",
+    "steps": [
+      "Select an image",
+      "choose the quality level",
+      "compare and download the output."
+    ],
+    "limitations": "The result depends on input format, dimensions and compression level; smaller size is not guaranteed."
+  },
+  "resize-image": {
+    "description": "Resize an image to the width and height you choose.",
+    "steps": [
+      "Choose an image",
+      "enter pixel dimensions",
+      "download your resized image."
+    ],
+    "limitations": "Changing the aspect ratio may stretch the image."
+  },
+  "crop-image": {
+    "description": "Crop a rectangular area of an image.",
+    "steps": [
+      "Choose an image",
+      "set the crop position, width and height",
+      "download."
+    ],
+    "limitations": "The selected rectangle must fit inside the source image."
+  },
+  "image-converter": {
+    "description": "Convert supported images to PNG, JPEG or WebP in your browser.",
+    "steps": [
+      "Select a PNG, JPEG, WebP or other supported raster image",
+      "choose an output format",
+      "download."
+    ],
+    "limitations": "JPEG does not preserve transparency. Animated images may be flattened."
+  },
+  "rotate-image": {
+    "description": "Rotate a raster image by the selected angle.",
+    "steps": [
+      "Choose an image",
+      "choose an angle",
+      "download the rotated image."
+    ],
+    "limitations": "Check the orientation and dimensions of the result."
+  },
+  "image-filter": {
+    "description": "Apply a preset visual filter to an image.",
+    "steps": [
+      "Choose an image",
+      "select a filter",
+      "download and compare."
+    ],
+    "limitations": "Filters are applied to a new copy."
+  },
+  "blur-image": {
+    "description": "Apply a blur filter to an image.",
+    "steps": [
+      "Choose an image",
+      "process it",
+      "download the blurred copy."
+    ],
+    "limitations": "Do not rely on blur to securely redact sensitive information."
+  },
+  "image-metadata": {
+    "description": "Inspect basic image properties and supported EXIF fields.",
+    "steps": [
+      "Choose a supported image",
+      "view its metadata."
+    ],
+    "limitations": "Not all camera metadata is present or supported."
+  },
+  "watermark-image": {
+    "description": "Add a text watermark to an image.",
+    "steps": [
+      "Choose an image",
+      "enter watermark text",
+      "apply and download."
+    ],
+    "limitations": "The watermark is added to a new image copy."
+  },
+  "base64-converter": {
+    "description": "Encode or decode text using Base64.",
+    "steps": [
+      "Enter text or Base64",
+      "choose Encode or Decode",
+      "copy the result."
+    ],
+    "limitations": "Base64 is an encoding format, not encryption."
+  },
+  "image-to-base64": {
+    "description": "Convert an image into a Base64 data URL.",
+    "steps": [
+      "Select an image",
+      "convert it",
+      "copy the resulting string."
+    ],
+    "limitations": "The encoded text is usually larger than the original binary."
+  },
+  "password-generator": {
+    "description": "Generate a random password using the selected character groups.",
+    "steps": [
+      "Select your desired length and character groups",
+      "generate and copy."
+    ],
+    "limitations": "Use a unique password for each account; save it in a trusted password manager."
+  },
+  "password-strength": {
+    "description": "Estimate basic password strength from length and character groups.",
+    "steps": [
+      "Enter a password or sample password",
+      "inspect the strength estimate."
+    ],
+    "limitations": "A strength estimate does not check all breach databases or guarantee safety."
+  },
+  "random-number": {
+    "description": "Generate random integers within a specified range.",
+    "steps": [
+      "Choose a minimum, maximum and count",
+      "optionally require unique values",
+      "generate."
+    ],
+    "limitations": "Intended for everyday random selection, not cryptographic security."
+  },
+  "color-converter": {
+    "description": "Convert a HEX color code to RGB values.",
+    "steps": [
+      "Enter or select a HEX color",
+      "convert",
+      "copy the RGB result."
+    ],
+    "limitations": "Valid HEX values have three or six hexadecimal digits."
+  },
+  "file-renamer": {
+    "description": "Rename several selected files using a prefix, suffix or replacement rule and download them as ZIP.",
+    "steps": [
+      "Choose files",
+      "enter naming rules",
+      "process and download the ZIP."
+    ],
+    "limitations": "The original files are not renamed on your device."
+  },
+  "text-converter": {
+    "description": "Transform text to uppercase, lowercase or title case.",
+    "steps": [
+      "Paste text",
+      "select a case transformation",
+      "copy the result."
+    ],
+    "limitations": "Some writing systems have language-specific casing rules."
+  },
+  "word-counter": {
+    "description": "Count words, characters, sentences and estimate reading time.",
+    "steps": [
+      "Paste text",
+      "run the counter",
+      "view the statistics."
+    ],
+    "limitations": "Sentence and reading-time figures are estimates."
+  },
+  "qr-generator": {
+    "description": "Generate a QR code PNG from text or a URL.",
+    "steps": [
+      "Enter text or a link",
+      "generate the QR code",
+      "download the PNG."
+    ],
+    "limitations": "Scan and verify the code before printing or sharing it."
+  },
+  "qr-scanner": {
+    "description": "Decode a QR code from an uploaded still image.",
+    "steps": [
+      "Choose a clear image containing a QR code",
+      "view the decoded text."
+    ],
+    "limitations": "Review any decoded URL before opening it."
+  },
+  "zip-compressor": {
+    "description": "Package multiple files into a ZIP archive.",
+    "steps": [
+      "Select files",
+      "create the ZIP",
+      "download and extract to check contents."
+    ],
+    "limitations": "Already compressed files may not shrink; the original files are untouched."
+  },
+  "youtube-thumbnail": {
+    "description": "Retrieve an available thumbnail from a public YouTube video link.",
+    "steps": [
+      "Enter a valid YouTube link",
+      "look up an available thumbnail",
+      "download if available."
+    ],
+    "limitations": "Requires the public thumbnail service. Use media you own or have permission to reuse."
+  },
+  "instagram-downloader": {
+    "description": "Instagram media lookup is limited by external service access.",
+    "steps": [
+      "This feature depends on availability of the authorized provider."
+    ],
+    "limitations": "Only download your own or authorized media."
+  },
+  "compress-video": {
+    "description": "Transcode a video to MP4 using a selected compression preset.",
+    "steps": [
+      "Choose a video",
+      "select the compression preset",
+      "compare and download."
+    ],
+    "limitations": "Browser processing loads a media engine and can be slow; size savings vary."
+  },
+  "trim-video": {
+    "description": "Trim a video between start and end timestamps.",
+    "steps": [
+      "Choose a video",
+      "enter start and end in seconds",
+      "download the clip."
+    ],
+    "limitations": "Stream-copy trimming may follow keyframe boundaries."
+  },
+  "mute-video": {
+    "description": "Remove the audio track from a video file.",
+    "steps": [
+      "Select a video",
+      "run mute",
+      "download the output."
+    ],
+    "limitations": "Requires a supported video codec and browser resources."
+  },
+  "extract-audio": {
+    "description": "Extract the audio track from a video into an MP3 file.",
+    "steps": [
+      "Select a video with audio",
+      "extract it",
+      "download the MP3."
+    ],
+    "limitations": "Only use media you own or have permission to edit."
+  },
+  "video-to-gif": {
+    "description": "Convert the first five seconds of a video into an animated GIF.",
+    "steps": [
+      "Select a short video",
+      "convert the first five seconds",
+      "download the GIF."
+    ],
+    "limitations": "GIF uses a limited color palette and may be larger than compressed video."
+  },
+  "compress-audio": {
+    "description": "Transcode a supported audio file with the selected bitrate.",
+    "steps": [
+      "Select an audio file",
+      "choose a bitrate preset",
+      "download and compare."
+    ],
+    "limitations": "PCM/WAV may not shrink with bitrate settings; choose a compressed format if necessary."
+  },
+  "trim-audio": {
+    "description": "Trim a supported audio file between start and end timestamps.",
+    "steps": [
+      "Choose an audio file",
+      "enter times in seconds",
+      "download the clip."
+    ],
+    "limitations": "Only use audio you own or have permission to edit."
+  },
+  "volume-audio": {
+    "description": "Change the gain of an audio file.",
+    "steps": [
+      "Choose an audio file",
+      "adjust the volume multiplier",
+      "download."
+    ],
+    "limitations": "Large boosts may cause audible clipping."
+  },
+  "convert-audio": {
+    "description": "Convert supported audio using the browser media engine.",
+    "steps": [
+      "Choose an audio file",
+      "select an output format",
+      "download."
+    ],
+    "limitations": "Codec support varies and the first run may take time to load the engine."
+  },
+  "metadata-audio": {
+    "description": "Write supported title, artist, album, genre and year tags to an audio file.",
+    "steps": [
+      "Choose an audio file",
+      "enter metadata",
+      "download and verify."
+    ],
+    "limitations": "Not every audio container supports every tag."
+  },
+  "chat-pdf": {
+    "description": "Find matching text passages in a text-based PDF without sending document text to AI.",
+    "steps": [
+      "Choose a PDF",
+      "enter a keyword",
+      "read matching excerpts with page numbers."
+    ],
+    "limitations": "Search covers the first 30 pages or 60,000 characters; no generated answer."
+  },
+  "ai-writer": {
+    "description": "Build a simple writing outline from a brief without remote AI.",
+    "steps": [
+      "Enter a topic or brief",
+      "create the outline",
+      "copy and edit it."
+    ],
+    "limitations": "This is a local outline builder, not a generative text model."
+  },
+  "ocr-image": {
+    "description": "Recognize printed text in a supported image using local OCR.",
+    "steps": [
+      "Select an image with legible text",
+      "run OCR",
+      "copy and check the extracted text."
+    ],
+    "limitations": "Recognition quality depends on the image. The first use loads OCR language data."
+  },
+  "ocr-pdf": {
+    "description": "Recognize text on scanned PDF pages with browser OCR.",
+    "steps": [
+      "Choose a scanned PDF",
+      "run OCR",
+      "review and copy the output."
+    ],
+    "limitations": "The first use loads processing libraries. Check results against the original."
+  }
+}

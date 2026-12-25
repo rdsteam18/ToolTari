@@ -1,3 +1,5 @@
+import { brandedDownloadName } from './downloadName';
+
 export interface ProcessContext {
   toolId: string;
   files: File[];
@@ -85,6 +87,9 @@ export async function runToolProcessor(
     context.onProgress?.(90, 'Applying final touches...');
     result = await processor.postprocess(result, preprocessedCtx);
 
+    if (result.blob) {
+      result.outputName = brandedDownloadName(context.files[0]?.name, result.outputName, result.blob.type);
+    }
     context.onProgress?.(100, 'Process complete!');
     return result;
   } catch (err: any) {

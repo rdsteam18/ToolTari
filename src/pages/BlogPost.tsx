@@ -516,11 +516,12 @@ export default function BlogPost() {
   const { postId } = useParams<{ postId: string }>();
 
   // Find post metadata
-  const postMeta = (blogData as BlogPostMeta[]).find(p => p.id === postId);
+  const postMeta = (blogData as BlogPostMeta[]).find(p => p.id === postId?.replace(/\.html$/,''));
 
   if (!postMeta) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-16 text-center select-none">
+        <ToolSEO title="Page Not Found" description="This page does not exist." noindex />
         <h1 className="text-3xl font-black text-slate-800 mb-4">Article Not Found</h1>
         <p className="text-slate-500 mb-6">The guide you are looking for does not exist or has been restructured.</p>
         <Link to="/blog" className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg transition-smooth">

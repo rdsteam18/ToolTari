@@ -1,3 +1,4 @@
+import JSZip from 'jszip';
 import QRCode from 'qrcode';
 import jsQR from 'jsqr';
 import type { DocumentOperation } from './operation.interface';
@@ -91,6 +92,10 @@ export const utilityOperation: DocumentOperation = {
 
         onProgress?.(50, 'Computing random numbers...');
         const numbers: number[] = [];
+        if (![min, max, count].every(Number.isSafeInteger) || min > max || count < 1 || count > 100 ||
+            !Number.isSafeInteger(max - min + 1)) {
+          throw new Error('Enter an ordered integer range and count from 1 to 100.');
+        }
         const range = max - min + 1;
         if (unique && count > range) {
           throw new Error('Range is too small to generate requested count of unique numbers.');
@@ -114,7 +119,21 @@ export const utilityOperation: DocumentOperation = {
         const indexing = options.indexing !== undefined ? options.indexing : false;
         
         onProgress?.(50, 'Calculating new file names...');
-        data = utilityEngine.renameFiles(files, { prefix, suffix, replaceFind: find, replaceWith, indexing });
+        const names = utilityEngine.renameFiles(files, { prefix, suffix, replaceFind: find, replaceWith, indexing });
+        const zip = new JSZip();
+        const used = new Set<string>();
+        for (const [index, file] of files.entries()) {
+          let proposed = names[index].replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/^\.+/, '').trim();
+          if (!proposed) proposed = `file_${index + 1}`;
+          let name = proposed, count = 2;
+          const ext = proposed.match(/(\.[^.]+)$/)?.[1] || '';
+          const stem = ext ? proposed.slice(0, -ext.length) : proposed;
+          while (used.has(name.toLowerCase())) name = `${stem}_${count++}${ext}`;
+          used.add(name.toLowerCase());
+          zip.file(name, await file.arrayBuffer());
+        }
+        outputBlob = await zip.generateAsync({type: 'blob'});
+        outputName = 'renamed_files.zip';
         break;
       }
 
@@ -155,6 +174,8 @@ export const utilityOperation: DocumentOperation = {
         const code = jsQR(imageData.data, imageData.width, imageData.height);
         if (!code) throw new Error('No QR code found in this image. Try a clearer picture.');
         data = code.data;
+        img.close();
+        canvas.width = canvas.height = 0;
         break;
       }
 

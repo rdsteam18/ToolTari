@@ -8,16 +8,23 @@ export const utilityEngine = {
   ): Promise<Blob> {
     if (files.length === 0) throw new Error('No files selected for ZIP compression.');
     const zip = new JSZip();
+    const used = new Set<string>();
     
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
       const stepPercent = Math.floor((i / files.length) * 90);
       onProgress?.(stepPercent, `Adding file ${i + 1} of ${files.length}: ${file.name}...`);
-      zip.file(file.name, file);
+      const original = file.name.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/^\.+/,'') || 'file';
+      let name = original, index = 2;
+      const ext = original.match(/(\.[^.]+)$/)?.[1] || '';
+      const stem = ext ? original.slice(0, -ext.length) : original;
+      while (used.has(name.toLowerCase())) name = `${stem}_${index++}${ext}`;
+      used.add(name.toLowerCase());
+      zip.file(name, await file.arrayBuffer());
     }
     
     onProgress?.(95, 'Generating ZIP archive...');
-    const zipBlob = await zip.generateAsync({ type: 'blob' }, (metadata) => {
+    const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: {level: 6} }, (metadata) => {
       onProgress?.(95 + Math.floor(metadata.percent / 20), 'Writing binary streams...');
     });
     
@@ -33,6 +40,15 @@ export const utilityEngine = {
     nums: boolean;
     symbols: boolean;
   }): string {
+    if (!Number.isSafeInteger(options.length) || options.length < 8 || options.length > 128) {
+      throw new Error('Choose a password length from 8 to 128.');
+    }
+    const randomIndex = (limit: number) => {
+      const array = new Uint32Array(1);
+      const max = 0x100000000 - (0x100000000 % limit);
+      do { crypto.getRandomValues(array); } while (array[0] >= max);
+      return array[0] % limit;
+    };
     const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     const lowercase = 'abcdefghijklmnopqrstuvwxyz';
     const numbers = '0123456789';
@@ -43,19 +59,19 @@ export const utilityEngine = {
 
     if (options.upper) {
       allowedChars += uppercase;
-      requiredChars.push(uppercase[Math.floor(Math.random() * uppercase.length)]);
+      requiredChars.push(uppercase[randomIndex(uppercase.length)]);
     }
     if (options.lower) {
       allowedChars += lowercase;
-      requiredChars.push(lowercase[Math.floor(Math.random() * lowercase.length)]);
+      requiredChars.push(lowercase[randomIndex(lowercase.length)]);
     }
     if (options.nums) {
       allowedChars += numbers;
-      requiredChars.push(numbers[Math.floor(Math.random() * numbers.length)]);
+      requiredChars.push(numbers[randomIndex(numbers.length)]);
     }
     if (options.symbols) {
       allowedChars += symbolsChars;
-      requiredChars.push(symbolsChars[Math.floor(Math.random() * symbolsChars.length)]);
+      requiredChars.push(symbolsChars[randomIndex(symbolsChars.length)]);
     }
 
     if (allowedChars.length === 0) {
@@ -66,13 +82,13 @@ export const utilityEngine = {
     const fillLength = options.length - requiredChars.length;
 
     for (let i = 0; i < fillLength; i++) {
-      const randIdx = Math.floor(Math.random() * allowedChars.length);
+      const randIdx = randomIndex(allowedChars.length);
       password.push(allowedChars[randIdx]);
     }
 
     // Shuffle characters
     for (let i = password.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = randomIndex(i + 1);
       [password[i], password[j]] = [password[j], password[i]];
     }
 
@@ -119,7 +135,7 @@ export const utilityEngine = {
       score,
       label: labels[score],
       entropy,
-      feedback: feedback.length > 0 ? feedback : ['Perfect! Safe password configuration.']
+      feedback: feedback.length > 0 ? feedback : ['Password meets these basic checks; use a unique password.']
     };
   },
 
@@ -153,7 +169,7 @@ export const utilityEngine = {
   // Color Converter HEX/RGB
   hexToRgb(hex: string): { r: number; g: number; b: number } | null {
     const cleanHex = hex.replace('#', '').trim();
-    if (cleanHex.length !== 3 && cleanHex.length !== 6) return null;
+    if (!/^(?:[\da-f]{3}|[\da-f]{6})$/i.test(cleanHex)) return null;
 
     let r = 0, g = 0, b = 0;
     if (cleanHex.length === 3) {

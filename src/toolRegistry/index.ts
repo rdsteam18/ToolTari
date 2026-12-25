@@ -1,3 +1,4 @@
+import guide from '../data/tool-guidance.json';
 import type { ToolRegistryEntry } from '../types/tool';
 import { pdfTools } from './pdf.tools';
 import { imageTools } from './image.tools';
@@ -12,7 +13,12 @@ export const allTools: ToolRegistryEntry[] = [
   ...developerTools,
   ...aiTools,
   ...audioTools
-];
+].map(tool => {
+  const detail = (guide as Record<string, { description: string }>)[tool.id];
+  return detail ? { ...tool, status: tool.id === "instagram-downloader" ? "coming-soon" : tool.status, description: detail.description,
+    seo: { ...tool.seo, title: `${tool.name} Online | ToolTari`, description: detail.description }
+  } : tool;
+});
 
 /**
  * Get all registered tools

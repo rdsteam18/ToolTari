@@ -2,59 +2,21 @@ import type { DocumentOperation } from './operation.interface';
 import type { ProcessContext, ProcessResult } from '../../lib/processingEngine';
 import { videoEngine } from '../videoEngine';
 
-/**
- * Extract Instagram shortcode from various URL formats
- */
-function extractInstagramShortcode(url: string): string {
-  const m = url.match(/instagram\.com\/(?:p|reel|reels|tv)\/([A-Za-z0-9_-]+)/);
-  if (!m) throw new Error('Invalid Instagram URL. Paste a post, reel or video link.');
-  return m[1];
-}
-
-/**
- * Best-effort public media resolution for Instagram posts.
- * Instagram aggressively rate-limits scraping, so this tries the lightweight
- * embed endpoint through a CORS proxy and falls back to a clear error.
- */
-async function resolveInstagramMedia(
-  shortcode: string,
-  onProgress?: (p: number, msg: string) => void
-): Promise<{ videoUrl?: string; imageUrl?: string }> {
-  onProgress?.(50, 'Fetching public media info...');
-  const pageUrl = `https://www.instagram.com/p/${shortcode}/embed/captioned/`;
-  try {
-    const proxied = `https://api.allorigins.win/raw?url=${encodeURIComponent(pageUrl)}`;
-    const res = await fetch(proxied);
-    if (!res.ok) throw new Error('fetch failed');
-    const html = await res.text();
-    const ogVideo = html.match(/<meta[^>]+property="og:video"[^>]+content="([^"]+)"/);
-    const ogImage = html.match(/<meta[^>]+property="og:image"[^>]+content="([^"]+)"/);
-    if (ogVideo) return { videoUrl: ogVideo[1].replace(/&amp;/g, '&'), imageUrl: ogImage?.[1].replace(/&amp;/g, '&') };
-    if (ogImage) return { imageUrl: ogImage[1].replace(/&amp;/g, '&') };
-  } catch {
-    // fall through to error below
+/** Accept only standard YouTube public video links, not unrelated hosts. */
+export function extractYoutubeId(input: string): string {
+  let url: URL;
+  try { url = new URL(input.trim()); } catch { throw new Error('Enter a valid YouTube video URL.'); }
+  let id: string | null = null;
+  const host = url.hostname.toLowerCase();
+  if (url.protocol === 'https:') {
+    if (host === 'youtu.be') id = url.pathname.split('/')[1] || null;
+    else if (['youtube.com','www.youtube.com','m.youtube.com'].includes(host)) {
+      if (url.pathname === '/watch') id = url.searchParams.get('v');
+      else id = url.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)\/?$/)?.[1] ?? null;
+    }
   }
-  throw new Error('Instagram blocked this download (rate limit / login required). Try a public post link, or use the video URL directly in your browser to save it.');
-}
-
-/**
- * Extract high quality YouTube cover image from link
- */
-function extractYoutubeThumbnail(url: string): { videoId: string; imageUrl: string } {
-  let videoId = '';
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
-  const match = url.match(regExp);
-
-  if (match && match[2].length === 11) {
-    videoId = match[2];
-  } else {
-    throw new Error('Invalid YouTube URL. Please enter a valid watch or share link.');
-  }
-
-  return {
-    videoId,
-    imageUrl: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`
-  };
+  if (!id || !/^[A-Za-z0-9_-]{11}$/.test(id)) throw new Error('Enter a valid YouTube watch, share or Shorts URL.');
+  return id;
 }
 
 export const videoOperation: DocumentOperation = {
@@ -127,37 +89,27 @@ export const videoOperation: DocumentOperation = {
         outputName = options.outputFilename || 'video_animation.gif';
         break;
 
-      case 'instagram-downloader': {
-        const url = options.inputVal || '';
-        onProgress?.(30, 'Resolving Instagram media...');
-        const shortcode = extractInstagramShortcode(url);
-        // Try public oEmbed + page meta via CORS-friendly endpoints
-        const media = await resolveInstagramMedia(shortcode, onProgress);
-        if (media.videoUrl) {
-          const response = await fetch(media.videoUrl);
-          outputBlob = await response.blob();
-          outputName = options.outputFilename || `instagram_${shortcode}.mp4`;
-        } else if (media.imageUrl) {
-          const response = await fetch(media.imageUrl);
-          outputBlob = await response.blob();
-          outputName = options.outputFilename || `instagram_${shortcode}.jpg`;
-        }
-        data = { shortcode, thumbnail: media.imageUrl };
-        break;
-      }
+      case 'instagram-downloader':
+        throw new Error('Instagram downloads are currently unavailable. Use the original platform for media you own or have permission to download.');
 
       case 'youtube-thumbnail': {
-        const url = options.inputVal || '';
-        onProgress?.(50, 'Extracting thumbnail ID parameters...');
-        const thumbnailInfo = extractYoutubeThumbnail(url);
-        data = thumbnailInfo;
-        
-        // Return thumbnail image as blob if available for direct download
-        if (thumbnailInfo.imageUrl) {
-          const response = await fetch(thumbnailInfo.imageUrl);
-          outputBlob = await response.blob();
-          outputName = 'youtube_thumbnail.jpg';
+        const videoId = extractYoutubeId(options.inputVal || '');
+        onProgress?.(50, 'Looking up available thumbnail...');
+        const signal = AbortSignal.timeout(10000);
+        for (const size of ['maxresdefault','hqdefault','mqdefault']) {
+          const imageUrl = `https://i.ytimg.com/vi/${videoId}/${size}.jpg`;
+          try {
+            const response = await fetch(imageUrl, {signal});
+            if (!response.ok) continue;
+            const candidate = await response.blob();
+            if (!candidate.size || !candidate.type.startsWith('image/')) continue;
+            outputBlob = candidate;
+            data = {videoId, imageUrl};
+            break;
+          } catch { if (signal.aborted) break; }
         }
+        if (!outputBlob) throw new Error('No downloadable thumbnail available. Check the URL and try again.');
+        outputName = `youtube_${videoId}.jpg`;
         break;
       }
 

@@ -1,26 +1,31 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import MainLayout from '../layouts/MainLayout';
 import Home from '../pages/Home';
-import Tools from '../pages/Tools';
-import Category from '../pages/Category';
-import ToolDetail from '../pages/ToolDetail';
-import Blog from '../pages/Blog';
-import BlogPost from '../pages/BlogPost';
-import About from '../pages/About';
-import Contact from '../pages/Contact';
-import StaticPages from '../pages/StaticPages';
-import AuthorPage from '../pages/AuthorPage';
-import History from '../pages/History';
+const Tools = lazy(() => import('../pages/Tools'));
+const Category = lazy(() => import('../pages/Category'));
+const ToolDetail = lazy(() => import('../pages/ToolDetail'));
+const Blog = lazy(() => import('../pages/Blog'));
+const BlogPost = lazy(() => import('../pages/BlogPost'));
+const About = lazy(() => import('../pages/About'));
+const Contact = lazy(() => import('../pages/Contact'));
+const StaticPages = lazy(() => import('../pages/StaticPages'));
+const AuthorPage = lazy(() => import('../pages/AuthorPage'));
+const Account = lazy(() => import('../pages/Account'));
+const History = lazy(() => import('../pages/History'));
 
 function App() {
   return (
     <Router>
       <MainLayout>
+        <Suspense fallback={<p role="status" className="p-8 text-center">Loading page…</p>}>
         <Routes>
           {/* Main Hubs */}
           <Route path="/" element={<Home />} />
           <Route path="/tools.html" element={<Tools />} />
           <Route path="/tools" element={<Tools />} />
+          <Route path="/account" element={<Account />} />
+          <Route path="/admin" element={<Account />} />
           <Route path="/history" element={<History />} />
           <Route path="/history.html" element={<History />} />
           
@@ -59,6 +64,7 @@ function App() {
           {/* 404 Catch-All */}
           <Route path="*" element={<StaticPages slug="404" />} />
         </Routes>
+        </Suspense>
       </MainLayout>
     </Router>
   );

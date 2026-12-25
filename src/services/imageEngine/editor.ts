@@ -6,7 +6,7 @@ export const imageEditor = {
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => resolve(img);
-      img.onerror = () => reject(new Error('Failed to render source image.'));
+      img.onerror = () => { URL.revokeObjectURL(img.src); reject(new Error('Failed to render source image.')); };
       img.src = URL.createObjectURL(file);
     });
   },
@@ -47,6 +47,7 @@ export const imageEditor = {
     }
 
     const canvas = document.createElement('canvas');
+    if (![targetWidth,targetHeight].every(n=>Number.isSafeInteger(n)&&n>0&&n<=8192) || targetWidth*targetHeight>16000000) { URL.revokeObjectURL(img.src); throw new Error('Enter image dimensions within 16 million pixels.'); }
     canvas.width = targetWidth;
     canvas.height = targetHeight;
     const ctx = canvas.getContext('2d');
@@ -76,6 +77,7 @@ export const imageEditor = {
   ): Promise<Blob> {
     const img = await this.loadImage(file);
     const canvas = document.createElement('canvas');
+    if (![x,y,width,height].every(Number.isSafeInteger) || x<0 || y<0 || width<1 || height<1 || x+width>img.naturalWidth || y+height>img.naturalHeight) { URL.revokeObjectURL(img.src); throw new Error('Crop rectangle must fit within the source image.'); }
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext('2d');

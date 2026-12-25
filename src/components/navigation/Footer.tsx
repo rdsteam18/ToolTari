@@ -35,6 +35,7 @@ export default function Footer() {
           <h4 className="text-white font-bold text-sm tracking-wider uppercase">Resources</h4>
           <ul className="flex flex-col gap-2 text-sm">
             <li><Link to="/blog" className="hover:text-white transition-smooth">Blog & Guides</Link></li>
+            <li><Link to="/account" className="hover:text-white transition-smooth">My Account</Link></li>
             <li><Link to="/contact" className="hover:text-white transition-smooth">Support Contact</Link></li>
             <li><Link to="/status" className="hover:text-white transition-smooth">System Status</Link></li>
             <li><Link to="/security" className="hover:text-white transition-smooth">Trust & Security</Link></li>

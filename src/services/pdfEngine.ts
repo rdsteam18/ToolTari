@@ -40,12 +40,13 @@ export const pdfEngine = {
     const ranges = pageRanges.split(',').map(r => r.trim());
     for (const r of ranges) {
       if (!r) continue;
-      const parts = r.split('-');
-      let start = parseInt(parts[0], 10) - 1;
-      let end = parts[1] ? parseInt(parts[1], 10) - 1 : start;
-
-      if (isNaN(start) || start < 0 || start >= totalPages) continue;
-      if (isNaN(end) || end < 0 || end >= totalPages) end = start;
+      const match = r.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+      const start = Number(match?.[1]) - 1;
+      const end = Number(match?.[2] ?? match?.[1]) - 1;
+      if (!match || !Number.isSafeInteger(start) || !Number.isSafeInteger(end) ||
+          start < 0 || end < start || end >= totalPages) {
+        throw new Error(`Enter valid page ranges between 1 and ${totalPages}.`);
+      }
 
       const newPdf = await PDFDocument.create();
       const pageIndices = Array.from({ length: end - start + 1 }, (_, i) => start + i);
@@ -89,25 +90,15 @@ export const pdfEngine = {
 
   // Password-protect a PDF
   async protectPDF(file: File, password: string): Promise<Blob> {
-    const fileBytes = await file.arrayBuffer();
-    const pdf = await PDFDocument.load(fileBytes);
-    
-    (pdf as any).encrypt({
-      userPassword: password,
-      ownerPassword: password,
-      permissions: {
-        printing: 'highResolution',
-        modifying: false,
-        copying: false,
-        annotating: false,
-        fillingForms: false,
-        contentAccessibility: true,
-        documentAssembly: false,
-      },
-    });
-
+    const length = new TextEncoder().encode(password || '').length;
+    if (length < 8 || length > 127 || !password.trim()) throw new Error('Use a password with 8–127 UTF-8 bytes.');
+    const {PDFDocument: EncryptablePDFDocument} = await import('@cantoo/pdf-lib');
+    const pdf = await EncryptablePDFDocument.load(await file.arrayBuffer());
+    const ownerPassword = Array.from(crypto.getRandomValues(new Uint8Array(24)),
+      byte => byte.toString(16).padStart(2,'0')).join('');
+    pdf.encrypt({algorithm: 'AES-256', userPassword: password, ownerPassword});
     const bytes = await pdf.save();
-    return new Blob([bytes as any], { type: 'application/pdf' });
+    return new Blob([bytes.slice().buffer as ArrayBuffer], {type:'application/pdf'});
   },
 
   // Remove password protection from a PDF
