@@ -2,26 +2,7 @@ import type { DocumentOperation } from './operation.interface';
 import type { ProcessContext, ProcessResult } from '../../lib/processingEngine';
 import { ocrEngine } from '../ocr/ocrEngine';
 
-/**
- * Helper to load PDF.js dynamically from CDN
- */
-async function loadPdfJS(): Promise<any> {
-  if ((window as any).pdfjsLib) {
-    return (window as any).pdfjsLib;
-  }
-
-  return new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-    script.onload = () => {
-      const pdfjsLib = (window as any).pdfjsLib;
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-      resolve(pdfjsLib);
-    };
-    script.onerror = () => reject(new Error('Failed to load PDF.js rendering engine from CDN. Check connection.'));
-    document.head.appendChild(script);
-  });
-}
+import { loadPdfJS } from '../documentEngine/pdfRenderer';
 
 export const ocrOperation: DocumentOperation = {
   id: 'ocr',
@@ -38,8 +19,8 @@ export const ocrOperation: DocumentOperation = {
     const { toolId, files, options, onProgress } = ctx;
     const file = files[0];
     const language = options.language || 'eng';
-    const profileMode = options.profileMode || 'default';
-    const useAiCleanup = options.useAiCleanup !== undefined ? options.useAiCleanup : false;
+    const profileMode = options.profileMode || 'document';
+    const useAiCleanup = false;
 
     if (toolId === 'ocr-image') {
       onProgress?.(20, 'Executing OCR engine on image...');
@@ -79,12 +60,13 @@ export const ocrOperation: DocumentOperation = {
         const context = canvas.getContext('2d');
         if (!context) throw new Error('Canvas context unavailable');
 
-        await page.render({ canvasContext: context, viewport }).promise;
+        await page.render({ canvas, canvasContext: context, viewport }).promise;
 
         // 2. Convert canvas to File/Blob for OCR
         const blob = await new Promise<Blob>((resolve, reject) => {
           canvas.toBlob((b) => b ? resolve(b) : reject(new Error('Canvas conversion failed')), 'image/png');
         });
+        canvas.width = canvas.height = 0;
         const pageImgFile = new File([blob], `page_${pageNum}.png`, { type: 'image/png' });
 
         // 3. Run OCR on page

@@ -3,18 +3,18 @@ import type { ToolRegistryEntry } from '../types/tool';
 export const aiTools: ToolRegistryEntry[] = [
   {
     id: 'chat-pdf',
-    name: 'Chat with PDF',
+    name: 'Search PDF Text',
     category: 'ai',
     categorySlug: 'ai-tools',
     slug: '/ai-tools/chat-pdf',
-    description: 'Ask questions, summarize findings, and extract insights from PDF documents using AI.',
+    description: 'Find matching passages in the first 30 pages of a text-based PDF locally. No remote AI.',
     icon: 'fa-robot',
     popularity: 5,
     status: 'active',
     seo: {
-      title: 'Chat with PDF Online Free - ToolTari',
-      description: 'Interact with your PDF documents using artificial intelligence. Ask questions and get summaries in real-time.',
-      keywords: ['chat with pdf', 'ai pdf reader', 'pdf summarizer ai', 'chatpdf free']
+      title: 'Search PDF Text Online Free - ToolTari',
+      description: 'Search text-based PDF files and view matching page excerpts without sending document text to an AI service.',
+      keywords: ['search pdf text', 'find words in pdf', 'pdf text search']
     },
     schema: {
       type: 'WebApplication',
@@ -26,18 +26,18 @@ export const aiTools: ToolRegistryEntry[] = [
   },
   {
     id: 'ai-writer',
-    name: 'AI Copywriter',
+    name: 'Writing Outline Builder',
     category: 'ai',
     categorySlug: 'ai-tools',
     slug: '/ai-tools/ai-writer',
-    description: 'Draft emails, articles, and marketing copy using AI providers locally.',
+    description: 'Create a simple structured outline from a topic or writing brief without remote AI.',
     icon: 'fa-pen-fancy',
     popularity: 4,
     status: 'active',
     seo: {
-      title: 'AI Copywriter & Copy Generator - ToolTari',
-      description: 'Draft marketing copy, blog posts, and emails instantly with advanced AI assistance.',
-      keywords: ['ai copywriter', 'ai writer', 'generate blog content', 'free ai copy']
+      title: 'Writing Outline Builder Online - ToolTari',
+      description: 'Organize a writing brief into opening, key points, and closing with a local outline builder.',
+      keywords: ['writing outline', 'outline builder', 'organize writing brief']
     },
     schema: {
       type: 'WebApplication',

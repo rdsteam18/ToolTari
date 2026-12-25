@@ -27,7 +27,7 @@ export const validatorEngine = {
     const { files, toolId } = ctx;
     
     // Tools that don't need files (text input-based tools)
-    const noFileTools = ['password-generator', 'base64-converter', 'text-converter', 'word-counter', 'random-number', 'color-converter', 'password-strength'];
+    const noFileTools = ['password-generator', 'base64-converter', 'text-converter', 'word-counter', 'random-number', 'color-converter', 'password-strength', 'ai-writer', 'youtube-thumbnail', 'instagram-downloader', 'qr-generator'];
     if (files.length === 0) {
       if (noFileTools.includes(toolId)) return;
       throw new Error('Please upload at least one file to run this operation.');
@@ -51,8 +51,7 @@ export const validatorEngine = {
       // 5. In-Memory Corruption Check (Read header)
       await this.checkCorruption(file);
 
-      // 6. Virus Hook (Future)
-      await this.scanForThreats(file);
+      // File signature validation is not a malware scan.
     }
   },
 
@@ -125,21 +124,18 @@ export const validatorEngine = {
     try {
       const slice = file.slice(0, 1024); // read first 1KB
       const buffer = await slice.arrayBuffer();
-      if (buffer.byteLength === 0) {
-        throw new Error('File is empty (0 bytes).');
-      }
+      if (buffer.byteLength === 0) throw new Error('File is empty (0 bytes).');
+      const bytes = new Uint8Array(buffer);
+      const ext = file.name.split('.').pop()?.toLowerCase();
+      const starts = (...expected: number[]) => expected.every((value, index) => bytes[index] === value);
+      const ascii = String.fromCharCode(...bytes);
+      if (ext === 'pdf' && !ascii.includes('%PDF-')) throw new Error('Invalid PDF header.');
+      if (ext === 'png' && !starts(137,80,78,71,13,10,26,10)) throw new Error('Invalid PNG header.');
+      if (['jpg','jpeg'].includes(ext || '') && !starts(255,216,255)) throw new Error('Invalid JPEG header.');
+      if (ext === 'docx' && !starts(80,75)) throw new Error('Invalid DOCX container.');
+      if (ext === 'webp' && (ascii.slice(0,4) !== 'RIFF' || ascii.slice(8,12) !== 'WEBP')) throw new Error('Invalid WebP header.');
     } catch (e: any) {
       throw new Error(`Integrity Check Failed: File "${file.name}" appears to be corrupted or unreadable. Details: ${e.message}`);
     }
-  },
-
-  /**
-   * Hook for future cloud-based virus scans (currently logs and passes safely)
-   */
-  async scanForThreats(file: File): Promise<boolean> {
-    // Future Integrations: Send file hash or stream to VirusTotal/ClamAV/etc.
-    // Client-side execution will pass this by default.
-    console.debug(`Security Engine: Pre-scanning file hash for "${file.name}"... Passed.`);
-    return true;
   }
 };

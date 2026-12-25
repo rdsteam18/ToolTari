@@ -83,9 +83,9 @@ export default function History() {
 
   return (
     <>
-      <ToolSEO
+      <ToolSEO noindex
         title="My Activity History - ToolTari"
-        description="View your past secure tool runs, file compression stats, and data savings. 100% private in-browser local history logs."
+        description="View your past secure tool runs, file compression stats, and data savings. History stored in your browser."
       />
 
       <div className="max-w-7xl mx-auto px-4 py-8 flex flex-col gap-8 animate-fade-in">
@@ -116,7 +116,7 @@ export default function History() {
         <div className="p-4 bg-success/5 border border-success/20 rounded-xl text-text-secondary text-sm flex gap-3 items-start max-w-4xl">
           <Shield className="h-5 w-5 text-success shrink-0 mt-0.5" />
           <div className="flex flex-col gap-0.5">
-            <span className="font-bold text-text-primary">100% Private - Stored in localStorage</span>
+            <span className="font-bold text-text-primary">History stored in this browser</span>
             <p className="text-xs text-text-secondary leading-relaxed">
               This log is saved exclusively inside your browser's <code>localStorage</code> database. ToolTari servers never see, track, or store any of your files or logs. Clearing your cookies/cache or clicking the clear button will erase it forever.
             </p>

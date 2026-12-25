@@ -4,19 +4,30 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "dev": "npm run prepare:ocr && vite",
+    "build": "npm run prepare:ocr && tsc -b && vite build && node scripts/build-search-pages.mjs",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "prepare:ocr": "node scripts/prepare-ocr-assets.mjs",
+    "test": "node --disable-warning=ExperimentalWarning --test tests/processors.test.mjs",
+    "test:browser": "node tests/browser.mjs"
   },
   "dependencies": {
+    "@cantoo/pdf-lib": "^2.11.1",
+    "@ffmpeg/core": "^0.12.10",
+    "@ffmpeg/ffmpeg": "^0.12.15",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/guj": "^1.0.0",
+    "@tesseract.js-data/hin": "^1.0.0",
     "canvas-confetti": "^1.9.4",
     "docx": "^9.13.0",
+    "firebase": "^13.5.1",
     "html5-qrcode": "^2.3.8",
     "jsqr": "^1.4.0",
     "jszip": "^3.10.1",
     "lucide-react": "^1.21.0",
     "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
     "pptxgenjs": "^4.0.1",
     "qrcode": "^1.5.4",
     "react": "^19.2.7",
@@ -26,6 +37,7 @@
     "tesseract.js": "^5.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.1",
     "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^24.13.2",

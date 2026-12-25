@@ -3,7 +3,6 @@ import { DEFAULT_OCR_OPTIONS } from './types';
 import type { OcrOptions, OcrResult, OcrQualityScore } from './types';
 import { imageEnhancer } from './imageEnhancer';
 import { ocrProfiles } from './ocrProfiles';
-import { aiEngine } from '../ai/aiEngine';
 
 export const ocrEngine = {
   /**
@@ -37,7 +36,13 @@ export const ocrEngine = {
 
       // 3. Initialize Tesseract Browser Worker
       console.log(`OCREngine: Initializing browser OCR worker for language "${config.language}"...`);
-      const worker = await createWorker(config.language);
+      const worker = await createWorker(config.language, 1, {
+        workerPath: '/ocr/worker.min.js',
+        corePath: '/ocr',
+        langPath: '/ocr',
+        workerBlobURL: false,
+        gzip: true
+      });
 
       // 4. Perform character recognition
       console.log('OCREngine: Running character recognition locally in memory...');
@@ -51,31 +56,9 @@ export const ocrEngine = {
       const qualityScore = this.calculateQualityScore(confidence);
       console.log(`OCREngine: Local OCR complete. Confidence: ${confidence}%, Quality: ${qualityScore}`);
 
-      // 5. Smart OCR Routing decision:
-      // Skip AI if quality is 'excellent' AND the user hasn't explicitly forced AI cleanup
-      const shouldRunAiCleanup = 
-        config.useAiCleanup || 
-        qualityScore === 'poor' || 
-        qualityScore === 'average';
-
-      let finalOutputText = rawText;
-      let aiEnhanced = false;
-
-      if (shouldRunAiCleanup && rawText.trim().length > 0) {
-        console.log('OCREngine: Quality is sub-optimal or AI cleanup requested. Invoking AI Engine...');
-        const aiResult = await aiEngine.execute(rawText, 'ocr', {
-          targetLanguage: config.language === 'eng' ? 'English' : config.language === 'hin' ? 'Hindi' : 'Gujarati',
-          isPrivate: true // Guarantee complete privacy of document contents
-        });
-
-        if (aiResult.success) {
-          finalOutputText = aiResult.data;
-          aiEnhanced = true;
-          console.log('OCREngine: AI correction complete.');
-        } else {
-          console.warn('OCREngine: AI cleanup failed, falling back to raw OCR text:', aiResult.error);
-        }
-      }
+      // OCR is deliberately local. Low confidence does not authorize external processing.
+      const finalOutputText = rawText;
+      const aiEnhanced = false;
 
       const latency = Date.now() - startTime;
 

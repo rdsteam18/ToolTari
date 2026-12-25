@@ -16,10 +16,15 @@ export class UniversalDocumentEngine implements ToolProcessor {
     
     // Resolve expected extensions based on toolId
     let expectedExtensions: string[] = [];
-    if (toolId.includes('pdf')) {
+    const imageExts = ['.png', '.jpg', '.jpeg', '.webp', '.bmp', '.gif'];
+    if (toolId === 'word-to-pdf') {
+      expectedExtensions = ['.docx'];
+    } else if (toolId === 'image-to-pdf') {
+      expectedExtensions = imageExts;
+    } else if (toolId.includes('pdf')) {
       expectedExtensions = ['.pdf'];
     } else if (toolId.includes('image')) {
-      expectedExtensions = ['.png', '.jpg', '.jpeg', '.webp', '.bmp', '.gif'];
+      expectedExtensions = imageExts;
     }
 
     // 1. Shared validations (extensions, MIME, size, traversal limits, corruption checks)

@@ -61,7 +61,7 @@ export default function Tools() {
           <div className="flex flex-col gap-0.5">
             <span className="font-bold text-slate-800">Privacy-First Architecture</span>
             <p className="text-xs text-slate-500 leading-relaxed">
-              Every tool in this directory runs locally on your machine using JavaScript/WASM compile-stacks. Absolutely no files, payloads, or inputs are uploaded to external databases.
+              Most file tools run locally in your browser. Public media tools contact external providers; each tool describes its requirements.
             </p>
           </div>
         </div>

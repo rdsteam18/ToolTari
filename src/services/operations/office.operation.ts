@@ -5,25 +5,7 @@ import JSZip from 'jszip';
 import { Document, Packer, Paragraph, TextRun, HeadingLevel } from 'docx';
 import pptxgen from 'pptxgenjs';
 
-/**
- * Helper to load PDF.js dynamically from CDN
- */
-async function loadPdfJS(): Promise<any> {
-  if ((window as any).pdfjsLib) {
-    return (window as any).pdfjsLib;
-  }
-  return new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-    script.onload = () => {
-      const pdfjsLib = (window as any).pdfjsLib;
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-      resolve(pdfjsLib);
-    };
-    script.onerror = () => reject(new Error('Failed to load PDF.js library.'));
-    document.head.appendChild(script);
-  });
-}
+import { loadPdfJS } from '../documentEngine/pdfRenderer';
 
 /** Extract plain text per page from a PDF file */
 async function extractPdfPages(file: File, onProgress?: (p: number, msg: string) => void): Promise<string[]> {
@@ -43,7 +25,7 @@ async function extractPdfPages(file: File, onProgress?: (p: number, msg: string)
 
 /** Parse a .docx file into paragraphs of plain text (via jszip + XML) */
 async function extractDocxParagraphs(file: File): Promise<string[]> {
-  const zip = await JSZip.loadAsync(file);
+  const zip = await JSZip.loadAsync(await file.arrayBuffer());
   const docXmlFile = zip.file('word/document.xml');
   if (!docXmlFile) throw new Error('Invalid Word document: document.xml not found.');
   const xml = await docXmlFile.async('text');
@@ -53,16 +35,10 @@ async function extractDocxParagraphs(file: File): Promise<string[]> {
   const pNodes = doc.getElementsByTagName('w:p');
   for (let i = 0; i < pNodes.length; i++) {
     const tNodes = pNodes[i].getElementsByTagName('w:t');
-    let text = '';
-    for (let j = 0; j < tNodes.length; j++) {
-      text += tNodes[j].textContent || '';
-      // respect preserved spaces
-      if (tNodes[j].getAttribute('xml:space') === 'preserve') text += '';
-    }
-    // re-add spaces between runs that were split
+    // Style runs can split a single word; concatenate without invented spaces.
     const runs: string[] = [];
     for (let j = 0; j < tNodes.length; j++) runs.push(tNodes[j].textContent || '');
-    text = runs.join(' ').replace(/\s+/g, ' ').trim();
+    const text = runs.join('').replace(/\s+/g, ' ').trim();
     if (text) paras.push(text);
   }
   if (paras.length === 0) throw new Error('No readable text found in this Word document.');
@@ -98,6 +74,7 @@ export const officeOperation: DocumentOperation = {
       case 'pdf-to-word': {
         onProgress?.(10, 'Loading PDF text extractor...');
         const pages = await extractPdfPages(file, onProgress);
+        if (!pages.some(Boolean)) throw new Error('No selectable PDF text found; use OCR PDF first.');
         onProgress?.(70, 'Building Word document...');
         const children = pages.flatMap((text, i) => [
           new Paragraph({ text: `Page ${i + 1}`, heading: HeadingLevel.HEADING_2 }),
@@ -111,23 +88,37 @@ export const officeOperation: DocumentOperation = {
       }
 
       case 'pdf-to-ppt': {
-        onProgress?.(10, 'Loading PDF text extractor...');
-        const pages = await extractPdfPages(file, onProgress);
-        onProgress?.(70, 'Building PowerPoint slides...');
+        const pdfjsLib = await loadPdfJS();
+        const loadingTask = pdfjsLib.getDocument({data: await file.arrayBuffer()});
+        const pdf = await loadingTask.promise;
         const pptx = new pptxgen();
-        pptx.defineLayout({ name: 'WIDE', width: 13.33, height: 7.5 });
-        pptx.layout = 'WIDE';
-        pages.forEach((text, i) => {
-          const slide = pptx.addSlide();
-          slide.addText(`Page ${i + 1}`, { x: 0.5, y: 0.3, w: 12.3, h: 0.6, fontSize: 28, bold: true, color: '1F4E79' });
-          const bullets = text.split(/(?<=[.!?])\s+/).filter(Boolean).slice(0, 12);
-          slide.addText(bullets.map((b) => ({ text: b, options: { bullet: true } })), {
-            x: 0.5, y: 1.1, w: 12.3, h: 5.9, fontSize: 16, color: '333333', valign: 'top'
-          });
-        });
-        const out = await pptx.write({ outputType: 'blob' });
-        outputBlob = out as Blob;
-        outputName = options.outputFilename || `${baseName}.pptx`;
+        pptx.layout = 'LAYOUT_WIDE';
+        try {
+          for (let i = 1; i <= pdf.numPages; i++) {
+            onProgress?.(10 + Math.floor(i / pdf.numPages * 75), `Rendering page ${i}...`);
+            const page = await pdf.getPage(i);
+            const original = page.getViewport({scale: 1});
+            const scale = Math.min(2, 1600 / Math.max(original.width, original.height));
+            const viewport = page.getViewport({scale});
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.ceil(viewport.width);
+            canvas.height = Math.ceil(viewport.height);
+            const canvasContext = canvas.getContext('2d');
+            if (!canvasContext) throw new Error('Canvas unavailable.');
+            try {
+              await page.render({canvas, canvasContext, viewport, background: '#fff'}).promise;
+              const slideW = 13.3333, slideH = 7.5;
+              const ratio = Math.min(slideW / viewport.width, slideH / viewport.height);
+              const w = viewport.width * ratio, h = viewport.height * ratio;
+              pptx.addSlide().addImage({data: canvas.toDataURL('image/jpeg', .92),
+                x: (slideW-w)/2, y: (slideH-h)/2, w, h});
+            } finally {
+              canvas.width = canvas.height = 0;
+            }
+          }
+          outputBlob = await pptx.write({outputType: 'blob'}) as Blob;
+          outputName = options.outputFilename || `${baseName}.pptx`;
+        } finally { await loadingTask.destroy(); }
         break;
       }
 
@@ -137,6 +128,11 @@ export const officeOperation: DocumentOperation = {
         onProgress?.(50, 'Rendering PDF pages...');
         const pdfDoc = await PDFDocument.create();
         const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+        try {
+          for (const paragraph of paras) font.encodeText(paragraph);
+        } catch {
+          throw new Error('Basic DOCX conversion supports Latin text only. Use Word or LibreOffice Export as PDF for Hindi, Gujarati or complex layout.');
+        }
         const fontSize = 11;
         const lineHeight = 16;
         const margin = 50;

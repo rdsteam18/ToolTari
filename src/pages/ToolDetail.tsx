@@ -1,3 +1,5 @@
+import guide from '../data/tool-guidance.json';
+import { SITE_CONFIG } from '../config/site';
 import { useParams, Link } from 'react-router-dom';
 import { Breadcrumb } from '../components/ui/Breadcrumb';
 import { FAQ } from '../components/ui/FAQ';
@@ -18,6 +20,7 @@ export default function ToolDetail() {
   if (!tool) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-16 text-center animate-fade-in">
+        <ToolSEO title="Tool Not Found" description="This tool does not exist." noindex />
         <h1 className="text-3xl font-black text-slate-800 mb-4">Tool Not Found</h1>
         <p className="text-slate-500 mb-6">The tool you are looking for does not exist or has been relocated.</p>
         <Link to="/tools" className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg transition-smooth">
@@ -36,24 +39,14 @@ export default function ToolDetail() {
     { name: tool.name }
   ];
 
-  // Tool specific FAQs fallback
+  const detail = (guide as Record<string, {description:string;steps:string[];limitations:string}>)[tool.id];
   const toolFaqs: FAQItem[] = [
-    {
-      q: `Is the ${tool.name} tool completely free?`,
-      a: `Yes, the ${tool.name} tool is 100% free with no monthly subscription models, watermarks, or page constraints.`
-    },
-    {
-      q: `Are my files uploaded when using ${tool.name}?`,
-      a: `No. ToolTari runs completely in-browser on client-side CPU threads. Your documents and input variables are processed locally and never touch cloud servers.`
-    },
-    {
-      q: `Do I need to install any Chrome extensions or software?`,
-      a: `No. ToolTari is a browser-native web application. Simply visit this page, drop your file, and save the result instantly.`
-    }
+    {q: `What does ${tool.name} do?`, a: detail?.description || tool.description},
+    {q: 'How do I use this tool?', a: detail?.steps.join('. ') || 'Follow the on-screen instructions.'},
+    {q: 'What are the limitations?', a: detail?.limitations || 'Check the input format and output.'}
   ];
-
-  const seoTitle = `${tool.name} Online Free - ToolTari`;
-  const seoDesc = `${tool.description} Fast, secure, and private. Runs locally in your web browser memory.`;
+  const seoTitle = tool.seo.title;
+  const seoDesc = detail?.description || tool.description;
 
   // Schema.org definition
   const schema = {
@@ -65,11 +58,6 @@ export default function ToolDetail() {
     "applicationCategory": "ProductivityApplication",
     "operatingSystem": "Windows, macOS, Linux, iOS, Android",
     "browserRequirements": "Requires HTML5, WebAssembly, and JavaScript enabled modern browser",
-    "offers": {
-      "@type": "Offer",
-      "price": "0.00",
-      "priceCurrency": "USD"
-    },
     "publisher": {
       "@type": "Organization",
       "name": "ToolTari",
@@ -89,25 +77,14 @@ export default function ToolDetail() {
     }))
   };
 
-  // HowTo schema for AEO
-  const howToSchema = {
-    "@context": "https://schema.org",
-    "@type": "HowTo",
-    "name": `How to use ${tool.name}`,
-    "description": tool.description,
-    "step": [
-      { "@type": "HowToStep", "name": "Upload your file", "text": `Open the ${tool.name} page and select your file.` },
-      { "@type": "HowToStep", "name": "Configure options", "text": "Adjust any settings for your needs." },
-      { "@type": "HowToStep", "name": "Process & download", "text": "Run the tool and download the result — all in your browser." }
-    ]
-  };
-
   return (
     <>
       <ToolSEO
         title={seoTitle}
         description={seoDesc}
-        schema={[schema, faqSchema, howToSchema]}
+        schema={tool.status === 'active' ? [schema, faqSchema] : undefined}
+        noindex={tool.status !== 'active'}
+        canonicalUrl={SITE_CONFIG.url + tool.slug}
         keywords={tool.seo?.keywords}
       />
 
@@ -119,7 +96,7 @@ export default function ToolDetail() {
         {/* Hero Banner header */}
         <div className="bg-slate-900 border border-slate-800 text-white rounded-2xl p-6 md:p-8 flex flex-col items-start gap-3 shadow-md mb-8">
           <div className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-indigo-500/20 text-indigo-300 rounded-full text-[10px] font-bold uppercase tracking-wider select-none">
-            <Sparkles className="h-3 w-3" /> Secure Client Tool
+            <Sparkles className="h-3 w-3" /> ToolTari utility
           </div>
           <h1 className="text-2xl md:text-4xl font-extrabold text-white tracking-tight flex items-center gap-2">
             <i className={`fas ${tool.icon} text-indigo-400 text-2xl md:text-3xl shrink-0`}></i>
@@ -132,9 +109,16 @@ export default function ToolDetail() {
 
         {/* Dynamic Tool Processing Panel */}
         <section className="mb-12">
-          <ToolEngine toolId={tool.id} />
+          {tool.status === 'active'
+            ? <ToolEngine key={tool.id} toolId={tool.id} />
+            : <div role="status" className="p-8 border rounded-xl"><h2 className="font-bold">Currently unavailable</h2><p>{detail?.limitations}</p></div>}
         </section>
 
+        {detail && <section className="mb-10 p-5 md:p-8 border rounded-xl bg-bg-surface">
+          <h2 className="text-xl font-bold mb-3">How to use {tool.name}</h2>
+          <ol className="list-decimal pl-6 space-y-2">{detail.steps.map(step => <li key={step}>{step}</li>)}</ol>
+          <p className="mt-4 text-sm text-text-secondary">{detail.limitations}</p>
+        </section>}
         {/* Tool FAQs Accordion Section */}
         <section className="border-t border-slate-200 pt-12">
           <FAQ faqs={toolFaqs} title={`Frequently Asked Questions: ${tool.name}`} />

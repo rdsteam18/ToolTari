@@ -1,0 +1,1 @@
+{"name":"tooltari-firebase","private":true,"type":"module","engines":{"node":"22"},"scripts":{"test":"node --test test/*.test.mjs"},"dependencies":{"firebase-admin":"^13.0.0","firebase-functions":"^6.0.0","sharp":"0.35.6"},"main":"src/bootstrap.mjs"}

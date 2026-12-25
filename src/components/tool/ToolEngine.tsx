@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import { runWithPolicy, remoteConfigured, remotelyMeteredTools } from '../../services/account/meteredProcessing';
+import { consumePendingFile } from '../../lib/pendingFile';
+import { batchTools, runBatch } from '../../lib/batchProcessing';
+import { useState, useEffect } from 'react';
 import Button from '../ui/Button';
 import { Upload } from '../ui/Upload';
 import Progress from '../ui/Progress';
@@ -71,6 +74,10 @@ export default function ToolEngine({ toolId }: ToolEngineProps) {
   const [randMax, setRandMax] = useState('100');
   const [randCount, setRandCount] = useState('1');
   const [randUnique, setRandUnique] = useState(false);
+  const [remoteConsent, setRemoteConsent] = useState(false);
+  const [ocrLanguage, setOcrLanguage] = useState('eng');
+  const [hexColor, setHexColor] = useState('#2563eb');
+  const [renameSettings, setRenameSettings] = useState({prefix:'', suffix:'', replaceFind:'', replaceWith:'', indexing:false});
 
   const toolEntry = findToolById(toolId);
   
@@ -159,6 +166,11 @@ export default function ToolEngine({ toolId }: ToolEngineProps) {
     });
   };
 
+  useEffect(() => {
+    const file = consumePendingFile(toolId);
+    if (file) handleFilesSelected([file]);
+  }, [toolId]);
+
   const handleRemoveFile = (index: number) => {
     setFiles(prev => prev.filter((_, i) => i !== index));
   };
@@ -182,6 +194,7 @@ export default function ToolEngine({ toolId }: ToolEngineProps) {
         files,
         options: {
           inputVal: devInput,
+          remoteProcessingConsent: remoteConsent,
           password,
           watermarkText,
           compressQuality,
@@ -207,10 +220,13 @@ export default function ToolEngine({ toolId }: ToolEngineProps) {
           filterName,
           pagesToDelete: pagesInput.split(',').map(p => parseInt(p.trim()) - 1).filter(n => !isNaN(n) && n >= 0),
           pagesToExtract: pagesInput.split(',').map(p => parseInt(p.trim()) - 1).filter(n => !isNaN(n) && n >= 0),
-          min: parseInt(randMin) || 1,
-          max: parseInt(randMax) || 100,
-          count: parseInt(randCount) || 1,
+          min: randMin.trim() ? Number(randMin) : NaN,
+          max: randMax.trim() ? Number(randMax) : NaN,
+          count: randCount.trim() ? Number(randCount) : NaN,
           unique: randUnique,
+          hex: hexColor,
+          language: ocrLanguage,
+          ...renameSettings,
           qrText: devInput
         },
         onProgress: (p: number, msg: string) => {
@@ -219,7 +235,7 @@ export default function ToolEngine({ toolId }: ToolEngineProps) {
         }
       };
 
-      const result = await runToolProcessor(processor, ctx);
+      const result = await runWithPolicy(processor,ctx,()=>batchTools.includes(toolId) && files.length > 1 ? runBatch(processor,ctx) : runToolProcessor(processor,ctx));
 
       if (result.error) {
         setError(result.error);
@@ -234,6 +250,7 @@ export default function ToolEngine({ toolId }: ToolEngineProps) {
       }
 
       if (result.blob) {
+        if (result.data?.failures?.length) setMessage(`Some files failed: check batch-errors.txt in your ZIP.`);
         setResultBlob(result.blob);
         setResultUrl(URL.createObjectURL(result.blob));
         if (result.outputName) {
@@ -246,7 +263,7 @@ export default function ToolEngine({ toolId }: ToolEngineProps) {
           outputSize: result.blob.size,
           status: 'success'
         });
-        confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 } });
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 } });
       } else if (result.data) {
         setDevOutput(typeof result.data === 'string' ? result.data : JSON.stringify(result.data, null, 2));
         historyEngine.addRecord({
@@ -332,11 +349,11 @@ export default function ToolEngine({ toolId }: ToolEngineProps) {
     setError(null);
     try {
       const processor = getProcessorForTool('text');
-      const result = await runToolProcessor(processor, {
+      const result = await runWithPolicy(processor, {
         toolId,
         files: [],
         options: {
-          inputVal: devInput,
+          inputVal: devInput, remoteProcessingConsent: remoteConsent,
           transform
         },
         onProgress: (p, msg) => {
@@ -390,7 +407,7 @@ export default function ToolEngine({ toolId }: ToolEngineProps) {
           </div>
           <h3 className="text-lg font-bold text-text-primary">Process Completed Successfully!</h3>
           <p className="text-xs text-text-secondary leading-relaxed">
-            Your file was formatted locally in browser RAM. You can save it to your desktop below.
+            Your output is ready. Check the result before downloading.
           </p>
 
           {originalFileUrl && resultUrl && files[0] && files[0].type.startsWith('image/') && !outputFilename.endsWith('.pdf') && (
@@ -421,32 +438,60 @@ export default function ToolEngine({ toolId }: ToolEngineProps) {
       ) : (
         /* Main tool options panels */
         <div className="flex flex-col gap-6">
+          {remoteConfigured && remotelyMeteredTools.has(toolId) && <div className="p-3 rounded-lg bg-bg-base border text-sm">
+            <label className="flex items-start gap-2"><input type="checkbox" checked={remoteConsent} onChange={e=>setRemoteConsent(e.target.checked)} className="mt-1" />
+              <span>I allow this input to be sent to the configured server if account usage limits are enabled. Remote content is processed transiently.</span>
+            </label><a href="/account" target="_blank" rel="noopener" className="text-primary underline block mt-2">Open My Account</a>
+          </div>}
           
           {/* File inputs for standard converter tools */}
-          {!['password-generator', 'base64-converter', 'text-converter', 'word-counter', 'ai-writer', 'youtube-thumbnail', 'instagram-downloader'].includes(toolId) && (
+          {!['password-generator', 'base64-converter', 'text-converter', 'word-counter', 'ai-writer', 'youtube-thumbnail', 'instagram-downloader', 'qr-generator', 'random-number', 'color-converter', 'password-strength'].includes(toolId) && (
             <div className="flex flex-col gap-4">
               <Upload
                 onFilesSelected={handleFilesSelected}
                 selectedFiles={files}
                 onRemoveFile={handleRemoveFile}
-                multiple={['merge-pdf', 'zip-compressor'].includes(toolId)}
-                accept={toolId === 'word-to-pdf' ? '.docx' : toolId.includes('pdf') ? '.pdf' : (toolId.includes('video') || ['extract-audio', 'video-to-gif'].includes(toolId)) ? 'video/*' : toolId.includes('audio') ? 'audio/*' : 'image/*'}
+                multiple={['merge-pdf', 'zip-compressor', 'image-to-pdf', 'file-renamer', ...batchTools].includes(toolId)}
+                accept={toolId === 'word-to-pdf' ? '.docx' : toolId === 'image-to-pdf' ? 'image/*' : ['zip-compressor', 'file-renamer'].includes(toolId) ? undefined : toolId.includes('pdf') ? '.pdf' : (toolId.includes('video') || ['extract-audio', 'video-to-gif'].includes(toolId)) ? 'video/*' : toolId.includes('audio') ? 'audio/*' : 'image/*'}
               />
+
+              {toolId === 'file-renamer' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 border rounded-lg">
+                  {(['prefix','suffix','replaceFind','replaceWith'] as const).map(key => (
+                    <label key={key} className="flex flex-col gap-1 text-sm font-semibold">
+                      {({prefix:'Prefix',suffix:'Suffix',replaceFind:'Find text',replaceWith:'Replace with'})[key]}
+                      <input value={renameSettings[key]} maxLength={100}
+                        onChange={e => setRenameSettings({...renameSettings,[key]:e.target.value})}
+                        className="border rounded-lg p-2 bg-bg-base" />
+                    </label>
+                  ))}
+                  <label className="flex items-center gap-2"><input type="checkbox" checked={renameSettings.indexing}
+                    onChange={e => setRenameSettings({...renameSettings,indexing:e.target.checked})} /> Number files</label>
+                </div>
+              )}
+
+              {['ocr-image','ocr-pdf'].includes(toolId) && (
+                <label className="flex flex-col gap-2 font-semibold text-sm">OCR language
+                  <select value={ocrLanguage} onChange={e=>setOcrLanguage(e.target.value)} className="border rounded-lg p-3 bg-bg-base">
+                    <option value="eng">English</option><option value="hin">Hindi</option><option value="guj">Gujarati</option>
+                  </select>
+                </label>
+              )}
 
               {/* Chat-with-PDF question box (file upload above, question below) */}
               {toolId === 'chat-pdf' && (
                 <div className="flex flex-col gap-1.5 bg-bg-surface border border-border-base p-4 rounded-md shadow-small">
-                  <label className="text-xs font-bold text-text-secondary uppercase tracking-wider">Your question about this PDF</label>
+                  <label className="text-xs font-bold text-text-secondary uppercase tracking-wider">Search the first 30 pages (up to 60,000 characters)</label>
                   <textarea
                     rows={3}
-                    placeholder="e.g. What is this document about? Summarize the key points."
+                    placeholder="Enter a keyword or phrase from the document."
                     value={devInput}
                     onChange={(e) => setDevInput(e.target.value)}
                     className="w-full px-3 py-2 bg-bg-base border border-border-base focus:border-primary focus:bg-bg-surface text-text-primary rounded-md text-sm outline-none resize-none focus-visible:ring-2 focus-visible:ring-primary/20 transition-smooth"
                   />
                   {devOutput && (
                     <div className="mt-2 p-4 bg-bg-base border border-border-base rounded-md flex flex-col gap-2 animate-fade-in">
-                      <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider">AI Answer</span>
+                      <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider">Matching passages</span>
                       <div className="whitespace-pre-wrap text-sm text-text-primary leading-relaxed max-h-96 overflow-y-auto">{devOutput}</div>
                       <button onClick={() => navigator.clipboard.writeText(devOutput)} className="w-fit text-xs text-primary font-bold hover:underline select-none mt-1 transition-smooth">Copy to Clipboard</button>
                     </div>
@@ -515,17 +560,17 @@ export default function ToolEngine({ toolId }: ToolEngineProps) {
               )}
 
               {/* Image Converter select format option */}
-              {toolId === 'image-converter' && (
+              {['image-converter', 'pdf-to-image'].includes(toolId) && (
                 <div className="flex flex-col gap-2 bg-bg-surface border border-border-base p-4 rounded-md shadow-small">
-                  <label className="text-xs font-bold text-text-secondary uppercase tracking-wider">Target Format</label>
-                  <select
+                  <label htmlFor="output-image-format" className="text-xs font-bold text-text-secondary uppercase tracking-wider">Target Format</label>
+                  <select id="output-image-format"
                     value={convertFormat}
                     onChange={(e) => setConvertFormat(e.target.value)}
                     className="px-3 py-2 bg-bg-base border border-border-base focus:border-primary focus:bg-bg-surface text-text-primary rounded-md text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/20 transition-smooth"
                   >
                     <option value="PNG">PNG (Portable Network Graphics)</option>
                     <option value="JPEG">JPEG (Joint Photographic Experts Group)</option>
-                    <option value="WEBP">WEBP (Modern web format)</option>
+                    {toolId === 'image-converter' && <option value="WEBP">WEBP (Modern web format)</option>}
                   </select>
                 </div>
                )}
@@ -895,11 +940,11 @@ export default function ToolEngine({ toolId }: ToolEngineProps) {
             </div>
           )}
 
-          {/* AI Copywriter Interface */}
+          {/* Writing Outline Builder Interface */}
           {toolId === 'ai-writer' && (
             <div className="flex flex-col gap-4 bg-bg-surface border border-border-base p-6 rounded-md shadow-small">
-              <h3 className="font-bold text-text-primary text-base">AI Copywriter</h3>
-              <p className="text-xs text-text-secondary">Describe what you want written — emails, blogs, captions, product descriptions. Free, no signup.</p>
+              <h3 className="font-bold text-text-primary text-base">Writing Outline Builder</h3>
+              <p className="text-xs text-text-secondary">Enter a brief to build a local writing outline. This is not a generative AI service.</p>
               <textarea
                 rows={4}
                 placeholder="e.g. Write a friendly product launch email for a new online grocery store..."
@@ -908,11 +953,11 @@ export default function ToolEngine({ toolId }: ToolEngineProps) {
                 className="w-full px-3 py-2 bg-bg-base border border-border-base focus:border-primary focus:bg-bg-surface text-text-primary rounded-md text-sm outline-none resize-none focus-visible:ring-2 focus-visible:ring-primary/20 transition-smooth"
               />
               <Button onClick={executeProcess} className="font-bold">
-                <Sparkles className="h-4 w-4" /> Generate with AI
+                <Sparkles className="h-4 w-4" /> Build outline
               </Button>
               {devOutput && (
                 <div className="mt-2 p-4 bg-bg-base border border-border-base rounded-md flex flex-col gap-2 animate-fade-in">
-                  <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider">AI Output</span>
+                  <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider">Local writing outline</span>
                   <div className="whitespace-pre-wrap text-sm text-text-primary leading-relaxed max-h-96 overflow-y-auto">{devOutput}</div>
                   <button onClick={() => navigator.clipboard.writeText(devOutput)} className="w-fit text-xs text-primary font-bold hover:underline select-none mt-1 transition-smooth">Copy to Clipboard</button>
                 </div>
@@ -1106,8 +1151,30 @@ export default function ToolEngine({ toolId }: ToolEngineProps) {
             </div>
           )}
 
+          {toolId === 'password-strength' && (
+            <div className="flex flex-col gap-4 p-5 border rounded-lg">
+              <label className="flex flex-col gap-2 text-sm font-semibold">Password or sample to evaluate
+                <input type="password" autoComplete="off" value={password} onChange={e => setPassword(e.target.value)}
+                  className="border rounded-lg p-3 bg-bg-base" />
+              </label>
+              <Button onClick={executeProcess}>Check password strength</Button>
+              {devOutput && <pre role="status" className="whitespace-pre-wrap">{devOutput}</pre>}
+            </div>
+          )}
+
+          {toolId === 'color-converter' && (
+            <div className="flex flex-col gap-4 p-5 border rounded-lg">
+              <label className="flex flex-col gap-2 text-sm font-semibold">HEX color
+                <input value={hexColor} onChange={e => setHexColor(e.target.value)} maxLength={7}
+                  className="border rounded-lg p-3 font-mono bg-bg-base" />
+              </label>
+              <Button onClick={executeProcess}>Convert to RGB</Button>
+              {devOutput && <pre className="whitespace-pre-wrap" role="status">{devOutput}</pre>}
+            </div>
+          )}
+
           {/* Data output display for metadata / renamer / base64 tools */}
-          {['image-metadata', 'file-renamer', 'image-to-base64'].includes(toolId) && devOutput && (
+          {['image-metadata', 'file-renamer', 'image-to-base64', 'qr-scanner', 'ocr-pdf', 'ocr-image'].includes(toolId) && devOutput && (
             <div className="p-4 bg-bg-surface border border-border-base rounded-md flex flex-col gap-2 animate-fade-in">
               <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider">Result</span>
               <div className="whitespace-pre-wrap text-xs text-text-primary font-mono leading-relaxed max-h-96 overflow-y-auto break-all">{devOutput.length > 2000 ? devOutput.slice(0, 2000) + '…' : devOutput}</div>

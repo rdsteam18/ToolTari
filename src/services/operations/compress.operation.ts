@@ -40,9 +40,8 @@ export const compressOperation: DocumentOperation = {
         onProgress?.(30, 'Reducing canvas color bit depth...');
         outputBlob = await imageEngine.compressImage(files[0], quality);
         
-        // Match extension to original or fallback to jpg
-        const origExt = files[0].name.split('.').pop()?.toLowerCase() || 'jpg';
-        const finalExt = origExt === 'png' ? 'jpg' : origExt; // PNG compress converts to JPG/WebP
+        const finalExt = ({ 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' } as Record<string, string>)[outputBlob.type];
+        if (!finalExt) throw new Error('Unexpected image output format.');
         outputName = options.outputFilename || `compressed_image.${finalExt}`;
         break;
       }

@@ -1,3 +1,4 @@
+import SmartUpload from '../components/tool/SmartUpload';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Shield, Bolt, Search, ArrowRight } from 'lucide-react';
@@ -55,7 +56,7 @@ export default function Home() {
       "name": "ToolTari",
       "url": "https://tooltari.in",
       "logo": "https://tooltari.in/favicon.svg",
-      "description": "ToolTari is a free online productivity platform offering PDF tools, AI tools, image tools, video tools, audio tools, developer utilities and text tools. All tools run 100% in your browser — no uploads, no signup.",
+      "description": "ToolTari is a free online productivity platform offering PDF tools, AI tools, image tools, video tools, audio tools, developer utilities and text tools. Many file tools run in your browser. Usage limits may apply.",
       "sameAs": [
         "https://www.instagram.com/tooltari.in/"
       ]
@@ -66,7 +67,7 @@ export default function Home() {
     <>
       <ToolSEO
         title="Free PDF, Image, Video & AI Tools Online | ToolTari"
-        description="Every tool you need to work with PDFs, images, videos and more — in one place. Merge PDF, compress images, convert files, edit audio & use AI tools. 100% FREE, no signup, files never leave your device."
+        description="Every tool you need to work with PDFs, images, videos and more — in one place. Merge PDF, compress images, convert files, edit audio & use AI tools. Free tools available with clear usage limits."
         schema={schema}
       />
 
@@ -77,8 +78,8 @@ export default function Home() {
         </h1>
         <p className="mt-4 text-sm md:text-lg text-text-secondary max-w-2xl mx-auto leading-relaxed">
           Merge PDFs, compress images, trim videos, convert files and use AI tools.
-          All are <span className="font-bold text-text-primary">100% FREE</span> and easy to use!
-          Your files never leave your device.
+          Get started with <span className="font-bold text-text-primary">free tools</span>.
+          Most file tools process data on your device.
         </p>
 
         {/* Prominent search */}
@@ -86,6 +87,7 @@ export default function Home() {
           <div className="relative">
             <input
               type="text"
+              aria-label="Search tools"
               placeholder="Search tools… (e.g. merge pdf, image to pdf, qr generator)"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -112,13 +114,14 @@ export default function Home() {
           )}
         </div>
 
-        <div className="mt-5 flex items-center justify-center gap-5 text-xs font-semibold text-text-secondary">
-          <span className="flex items-center gap-1.5"><Shield className="h-4 w-4 text-success" /> No uploads</span>
-          <span className="flex items-center gap-1.5"><Bolt className="h-4 w-4 text-success" /> No signup</span>
-          <span className="flex items-center gap-1.5"><Shield className="h-4 w-4 text-success" /> 100% free</span>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-text-secondary">
+          <span className="flex items-center gap-1.5"><Shield className="h-4 w-4 text-success" /> Local file processing</span>
+          <span className="flex items-center gap-1.5"><Bolt className="h-4 w-4 text-success" /> Easy to use</span>
+          <span className="flex items-center gap-1.5"><Shield className="h-4 w-4 text-success" /> Free options</span>
         </div>
       </section>
 
+      <SmartUpload />
       {/* All tools grouped by category — iLovePDF style */}
       <main className="max-w-7xl mx-auto px-4 pb-16 flex flex-col gap-12">
         {CATEGORIES.map(cat => {
@@ -138,7 +141,7 @@ export default function Home() {
                 </Link>
               </div>
               {/* Mobile: 3-4 per row. Desktop: 6 per row */}
-              <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-4">
                 {tools.map(tool => (
                   <ToolCard
                     key={tool.id}
@@ -160,12 +163,12 @@ export default function Home() {
           <div className="flex flex-col items-center gap-2">
             <Shield className="h-8 w-8 text-primary" />
             <h3 className="font-bold text-text-primary">Private by design</h3>
-            <p className="text-xs text-text-secondary leading-relaxed">Files are processed in your browser's memory and never uploaded to any server.</p>
+            <p className="text-xs text-text-secondary leading-relaxed">File tools process documents locally; public media tools contact their providers.</p>
           </div>
           <div className="flex flex-col items-center gap-2">
             <Bolt className="h-8 w-8 text-primary" />
-            <h3 className="font-bold text-text-primary">Fast & free forever</h3>
-            <p className="text-xs text-text-secondary leading-relaxed">No queues, no watermarks, no accounts. Just open a tool and get it done.</p>
+            <h3 className="font-bold text-text-primary">Free to use</h3>
+            <p className="text-xs text-text-secondary leading-relaxed">Open a tool to check available functionality and usage limits.</p>
           </div>
           <div className="flex flex-col items-center gap-2">
             <Search className="h-8 w-8 text-primary" />

@@ -10,29 +10,11 @@ export default function StaticPages({ slug }: StaticPagesProps) {
   const contents = {
     'privacy-policy': {
       title: "Privacy Policy",
-      seoTitle: "Privacy Policy & GDPR Compliance Data Safety",
-      desc: "Learn about ToolTari's browser-local data privacy standards. We process all documents in RAM and never store user payloads.",
+      seoTitle: "Privacy Policy",
+      desc: "Learn how ToolTari processes files, browser history, and external service requests.",
       icon: <EyeOff className="h-10 w-10 text-indigo-500" />,
       html: `
-        <p>At ToolTari, privacy is not a feature; it is our foundation. We believe that you should never have to compromise the confidentiality of your documents, images, or development code to use modern productivity tools.</p>
-        
-        <h3>1. Complete Local Sandboxing</h3>
-        <p>ToolTari operates as a 100% browser-native platform. When you merge PDFs, compress pictures, or format scripts, all data manipulations are performed on your local computer CPU using JavaScript and WebAssembly compiled engines. <strong>No file bytes, text records, or media headers are ever uploaded to ToolTari servers or third-party cloud engines.</strong></p>
-        
-        <h3>2. Volatile RAM Processing</h3>
-        <p>All binary data loaded into our utility sandboxes is held temporarily in your browser's active RAM. As soon as you complete processing and download the output, or simply close the browser tab, the temporary memory buffers are completely wiped by the browser's garbage collection systems.</p>
-        
-        <h3>3. Minimal Analytical Metadata</h3>
-        <p>We use standard analytical suites (such as Google Analytics) to capture generic, non-identifying user behavior metrics, such as monthly active visits, page bounce rates, device categories, and general geographical distributions. These logs never track file names, passwords, document data, or user credentials. You can opt-out of cookie tracking at any time by configuring your browser's security settings.</p>
-        
-        <h3>4. Absolute GDPR, HIPAA & CCPA Alignment</h3>
-        <p>Since we do not collect, process, or store document payloads on remote servers, ToolTari is inherently compliant with strict international data protection laws:
-          <ul>
-            <li><strong>GDPR (EU)</strong>: We do not act as a data processor; no personal data transfers to third countries occur.</li>
-            <li><strong>HIPAA (US)</strong>: Safe for processing patient medical charts, as zero Protected Health Information (PHI) leaves the host client.</li>
-            <li><strong>CCPA (California)</strong>: We do not sell or share consumer data streams.</li>
-          </ul>
-        </p>
+        <p>ToolTari's document, image and text tools process files in your browser. Some tools download processing libraries. Public media link tools contact external providers using the entered link or identifier.</p><h3>Browser history</h3><p>Tool activity, including selected filenames and file sizes, may be stored in this browser and cleared from History. Avoid shared devices for confidential content.</p><h3>Hosting and advertising</h3><p>Hosting and Google AdSense can receive ordinary page and network information and may use cookies. Do not enter private information in public media links. Contact support for privacy questions.</p>
       `
     },
     'terms': {
@@ -65,7 +47,7 @@ export default function StaticPages({ slug }: StaticPagesProps) {
         <p>To provide a smooth user experience, we use browser LocalStorage to persist preferences, such as selected layout options, light/dark styling settings, and code editor themes. These parameters remain strictly local to your browser and are never transmitted to our servers.</p>
         
         <h3>2. Analytical & Advertising Cookies</h3>
-        <p>To sustain platform operations, we serve minimal advertising scripts (Google AdSense) and anonymous traffic metrics (Google Analytics). These services may set cookies to deliver tailored advertisements or evaluate general platform performance. You can block or remove these cookies using your browser's privacy configurations without any loss of tool functionality.</p>
+        <p>To sustain platform operations, we serve minimal advertising scripts (Google AdSense) and may receive ordinary hosting metrics. These services may set cookies to deliver tailored advertisements or evaluate general platform performance. You can block or remove these cookies using your browser's privacy configurations without any loss of tool functionality.</p>
       `
     },
     'disclaimer': {
@@ -86,65 +68,19 @@ export default function StaticPages({ slug }: StaticPagesProps) {
     'security': {
       title: "Security Framework & Verification Guide",
       seoTitle: "Technical Security Architecture & Client-Side Sandboxing",
-      desc: "Read our detailed browser-native security framework. Complete data containment and local auditing guidelines.",
+      desc: "Read our detailed browser-native security framework. Review processing boundaries and practical security guidance.",
       icon: <ShieldAlert className="h-10 w-10 text-indigo-500" />,
       html: `
-        <p>ToolTari enforces a zero-trust architecture to deliver complete file isolation. Here is a breakdown of our technical security safeguards and how you can audit them yourself:</p>
-        
-        <h3>1. Isolated Browser Sandboxing</h3>
-        <p>All file parsing, decompression, and manipulation algorithms operate within isolated browser Web Worker threads. This containerized execution prevents document code from interacting with external scripts, blocking unauthorized cross-origin data extraction and corporate leakage.</p>
-        
-        <h3>2. Zero Server Transmission</h3>
-        <p>We do not route binary payloads across the internet. Unlike traditional web services that upload your PDFs or photos to a remote cloud server for processing, ToolTari reads file structures locally as an in-memory <code>ArrayBuffer</code>. Your confidential business agreements, financial statements, and personal photos never leave your machine.</p>
-        
-        <div class="p-5 my-6 bg-slate-50 border border-slate-200 rounded-2xl">
-          <h4 class="font-extrabold text-slate-800 text-sm mb-2 flex items-center gap-1.5 select-none">
-            <i class="fas fa-user-shield text-indigo-500"></i> How to Audit ToolTari's Data Safety (F12 Audit)
-          </h4>
-          <p class="text-xs text-slate-500 leading-relaxed mb-3">
-            We encourage developers, corporate compliance auditors, and privacy-conscious users to verify our local processing using standard browser developer tools:
-          </p>
-          <ol class="list-decimal pl-5 text-xs text-slate-600 space-y-2">
-            <li>Right-click anywhere on the tool page and choose <strong>Inspect</strong> (or press <strong>F12</strong> / <strong>Ctrl+Shift+I</strong>).</li>
-            <li>Select the <strong>Network</strong> tab at the top of the developer console.</li>
-            <li>Launch any tool (e.g., select the <em>PDF Compressor</em>, drag and drop a test PDF document, and adjust parameters).</li>
-            <li>Click <strong>Run Processing Engine</strong> / <strong>Download</strong> to execute the conversion.</li>
-            <li>Observe the list of network streams in the log. You will verify that <strong>zero outbound payloads or file upload streams are transmitted</strong>. All processing is 100% contained within your local sandbox.</li>
-          </ol>
-        </div>
+        <p>Local document processing reduces unnecessary file transfers but does not guarantee complete security or legal compliance. Keep original files and verify converted results.</p><h3>Verify local processing</h3><p>Use your browser's Network panel with a non-sensitive sample to distinguish library downloads from file transfers. Public media links require network requests. Report unexpected activity to support.</p>
       `
     },
     'status': {
       title: "System Status Directory",
       seoTitle: "System Status & Tool Availability Indicators",
-      desc: "Real-time system availability and status reports for ToolTari utility engines.",
+      desc: "Understand tool availability and browser requirements.",
       icon: <Activity className="h-10 w-10 text-indigo-500" />,
       html: `
-        <p>Check the availability of our browser-native processing suites. Since conversions run locally in your browser, platform uptime only requires static server delivery of our assets via global CDN edge caches:</p>
-        
-        <div class="p-4 my-6 bg-emerald-50 border-l-4 border-emerald-500 rounded-r-lg text-emerald-800 text-sm select-none">
-          <strong>🟢 All Client Systems Operational:</strong> HTML5 engines, layout styles, routing, and search indexes are running at 100% availability.
-        </div>
-        
-        <h3>Local Processing Engines Health</h3>
-        <ul class="text-slate-600 space-y-2.5 text-xs mt-3 select-none">
-          <li class="flex items-center gap-2">
-            <span class="h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span>
-            <strong>PDF Tools Engine (pdf-lib, pdfjs):</strong> Available (100% online)
-          </li>
-          <li class="flex items-center gap-2">
-            <span class="h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span>
-            <strong>Image Compression Engine (HTML5 Canvas):</strong> Available (100% online)
-          </li>
-          <li class="flex items-center gap-2">
-            <span class="h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span>
-            <strong>Developer Tools (Base64, Passwords):</strong> Available (100% online)
-          </li>
-          <li class="flex items-center gap-2">
-            <span class="h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span>
-            <strong>Text Converter Suite:</strong> Available (100% online)
-          </li>
-        </ul>
+        <p>ToolTari uses browser engines and external services for certain features. This page is a guide, not a live uptime monitor. Browser compatibility, device memory and service availability can affect results.</p><p>See the tool directory for available features and notices for limited tools.</p>
       `
     },
     '404': {
@@ -163,7 +99,7 @@ export default function StaticPages({ slug }: StaticPagesProps) {
 
   return (
     <>
-      <ToolSEO title={page.seoTitle} description={page.desc} />
+      <ToolSEO title={page.seoTitle} description={page.desc} noindex={slug === '404'} />
 
       <div className="max-w-4xl mx-auto px-4 py-12 flex flex-col gap-8">
         <div className="bg-white border border-slate-200 rounded-2xl p-6 md:p-10 shadow-sm flex flex-col gap-6">

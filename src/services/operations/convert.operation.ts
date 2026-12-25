@@ -1,28 +1,10 @@
+import JSZip from 'jszip';
 import type { DocumentOperation } from './operation.interface';
 import type { ProcessContext, ProcessResult } from '../../lib/processingEngine';
 import { imageEngine } from '../imageEngine';
 import { utilityEngine } from '../utilityEngine';
 
-/**
- * Helper to load PDF.js dynamically from CDN
- */
-async function loadPdfJS(): Promise<any> {
-  if ((window as any).pdfjsLib) {
-    return (window as any).pdfjsLib;
-  }
-
-  return new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-    script.onload = () => {
-      const pdfjsLib = (window as any).pdfjsLib;
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-      resolve(pdfjsLib);
-    };
-    script.onerror = () => reject(new Error('Failed to load PDF.js library.'));
-    document.head.appendChild(script);
-  });
-}
+import { loadPdfJS } from '../documentEngine/pdfRenderer';
 
 export const convertOperation: DocumentOperation = {
   id: 'convert',
@@ -50,7 +32,6 @@ export const convertOperation: DocumentOperation = {
     let outputBlob: Blob | undefined = undefined;
     let outputName = '';
     let data: any = null;
-    let blobs: Array<{ blob: Blob; name: string }> = [];
 
     switch (toolId) {
       case 'pdf-to-image': {
@@ -62,6 +43,11 @@ export const convertOperation: DocumentOperation = {
         onProgress?.(20, 'Loading PDF document pages...');
         const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
         const numPages = pdf.numPages;
+        const jpeg = ['jpg', 'jpeg'].includes(String(options.convertFormat).toLowerCase());
+        const extension = jpeg ? 'jpg' : 'png';
+        const mime = jpeg ? 'image/jpeg' : 'image/png';
+        const base = file.name.replace(/\.pdf$/i, '');
+        const zip = new JSZip();
 
         for (let pageNum = 1; pageNum <= numPages; pageNum++) {
           const percent = 20 + Math.floor((pageNum / numPages) * 70);
@@ -75,19 +61,23 @@ export const convertOperation: DocumentOperation = {
           const context = canvas.getContext('2d');
           if (!context) throw new Error('Canvas context unavailable');
 
-          await page.render({ canvasContext: context, viewport }).promise;
+          if (jpeg) {
+            context.fillStyle = 'white';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+          }
+          await page.render({ canvas, canvasContext: context, viewport, background: jpeg ? 'white' : undefined }).promise;
 
           const blob = await new Promise<Blob>((resolve, reject) => {
-            canvas.toBlob((b) => b ? resolve(b) : reject(new Error('Canvas render failed')), 'image/png');
+            canvas.toBlob((b) => b ? resolve(b) : reject(new Error('Canvas render failed')), mime, 0.92);
           });
 
-          blobs.push({
-            blob,
-            name: `${file.name.replace('.pdf', '')}_page_${pageNum}.png`
-          });
+          zip.file(`${base}_page_${pageNum}.${extension}`, await blob.arrayBuffer());
+          canvas.width = 0;
+          canvas.height = 0;
         }
 
-        outputName = options.outputFilename || `${file.name.replace('.pdf', '')}_pages.zip`;
+        outputBlob = await zip.generateAsync({ type: 'blob' });
+        outputName = options.outputFilename || `${base}_pages.zip`;
         break;
       }
 
@@ -135,6 +125,7 @@ export const convertOperation: DocumentOperation = {
         const hex = options.hex || '#000000';
         onProgress?.(50, 'Translating RGB channels...');
         const rgb = utilityEngine.hexToRgb(hex);
+        if (!rgb) throw new Error('Enter a valid HEX color code.');
         data = { hex, rgb };
         break;
       }
@@ -146,7 +137,6 @@ export const convertOperation: DocumentOperation = {
     return {
       blob: outputBlob,
       outputName,
-      blobs: blobs.length > 0 ? blobs : undefined,
       data
     };
   }
